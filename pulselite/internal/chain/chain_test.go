@@ -203,17 +203,20 @@ func TestPruneLateBody(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.AddBlock(inWindow)
+	if !c.HasBody(late.Hash()) || !c.HasBody(inWindow.Hash()) {
+		t.Fatal("missing bodies before pruning")
+	}
 	for _, b := range blocks[10:] {
 		c.AddHeader(b.Header())
 		c.SetHead(b.Hash())
-		if b.NumberU64() == 11 && (c.Body(late.Hash()) != nil || c.HasReceipts(late.Hash())) {
+		if b.NumberU64() == 11 && (c.HasBody(late.Hash()) || c.Body(late.Hash()) != nil || c.HasReceipts(late.Hash())) {
 			t.Fatal("body/receipts stored below the logs window survived the next prune")
 		}
 	}
 	if c.Body(late.Hash()) != nil || c.HasReceipts(late.Hash()) {
 		t.Fatal("body/receipts stored below the logs window never pruned")
 	}
-	if c.Body(inWindow.Hash()) != nil {
+	if c.HasBody(inWindow.Hash()) || c.Body(inWindow.Hash()) != nil {
 		t.Fatal("body outside logs window retained")
 	}
 }
@@ -235,6 +238,9 @@ func TestPruneSideBody(t *testing.T) {
 		c.SetHead(b.Hash())
 	}
 	c.AddBlock(side)
+	if !c.HasBody(side.Hash()) {
+		t.Fatal("missing side body before pruning")
+	}
 	r := &types.Receipt{Status: 1, CumulativeGasUsed: 21000, GasUsed: 21000}
 	if err := c.SetReceipts(side.Hash(), types.Receipts{r}); err != nil {
 		t.Fatal(err)
@@ -246,9 +252,81 @@ func TestPruneSideBody(t *testing.T) {
 	if c.Header(side.Hash()) != nil {
 		t.Fatal("side header outside reorg window retained")
 	}
-	if c.Body(side.Hash()) != nil || c.HasReceipts(side.Hash()) {
+	if c.HasBody(side.Hash()) || c.Body(side.Hash()) != nil || c.HasReceipts(side.Hash()) {
 		t.Fatal("body/receipts of a dropped side block never pruned")
 	}
+}
+
+func TestHasBodyUsesCurrentRecord(t *testing.T) {
+	c := open(t, "")
+	defer c.Close()
+	block := mkChain(genesis(), 1, 'a', true)[0]
+	hash := block.Hash()
+	key := numKey(prefixBody, hash)
+	if c.HasBody(hash) {
+		t.Fatal("reported a missing body")
+	}
+	c.AddBlock(block)
+	if !c.HasBody(hash) || !c.HasBody(hash) || c.decodedBodies.Len() != 1 {
+		t.Fatal("expected a cached successful decode")
+	}
+	enc, err := c.db.Get(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Damage the record without changing its length or its database key.
+	enc[0] = 0
+	if err := c.db.Put(key, enc); err != nil {
+		t.Fatal(err)
+	}
+	if c.HasBody(hash) || c.Body(hash) != nil || c.decodedBodies.Len() != 1 {
+		t.Fatal("damaged body accepted or cached")
+	}
+	c.AddBlock(block)
+	if !c.HasBody(hash) {
+		t.Fatal("repaired body missed")
+	}
+	if err := c.db.Delete(key); err != nil {
+		t.Fatal(err)
+	}
+	if c.HasBody(hash) {
+		t.Fatal("deleted body still reported")
+	}
+}
+
+func BenchmarkBodyPresence(b *testing.B) {
+	c, err := Open("", params.MergedTestChainConfig, Windows{Logs: 1024})
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer c.Close()
+	blocks := mkChain(genesis(), 128, 'a', true)
+	var body types.Body
+	for _, block := range blocks {
+		body.Transactions = append(body.Transactions, block.Transactions()[0])
+	}
+	block := types.NewBlock(blocks[0].Header(), &body, nil, trie.NewStackTrie(nil))
+	c.AddBlock(block)
+	hash := block.Hash()
+	if !c.HasBody(hash) {
+		b.Fatal("missing test body")
+	}
+	b.Run("decode", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			if c.Body(hash) == nil {
+				b.Fatal("missing body")
+			}
+		}
+	})
+	b.Run("cached", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			if !c.HasBody(hash) {
+				b.Fatal("missing body")
+			}
+		}
+	})
 }
 
 // Receipts stored before their header is known must not be mistaken for a

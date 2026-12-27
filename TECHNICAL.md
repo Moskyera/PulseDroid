@@ -1,6 +1,6 @@
-# PulseDroid 0.3.1 beta technical notes
+# PulseDroid 0.3.2 beta technical notes
 
-See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.1-beta/START.html) for English, Ελληνικά, Français and Deutsch.
+See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.2-beta/START.html) for English, Ελληνικά, Français and Deutsch.
 
 ## From Git startup
 
@@ -15,6 +15,12 @@ No wallet, subscription, recovery phrase, private key or payment is needed to ru
 **Experimental.** The ARM64 mainnet test reached verified WPLS balance, HEX and PulseX V2 reads after an initial wait for SNAP peers. See [measurements and limitations](VERIFICATION.md). This release has no demonstrated 24/7 uptime. Do not select this beta as your only wallet endpoint. Never interpret a pending or failed read as zero.
 
 ## What changed
+
+### 0.3.2 · Execution liveness and dashboard load
+
+The supervisor checks the local metrics service, the engine JWT file and a loopback `eth_chainId` request for PulseChain 369. The three-second HTTP timeout is unchanged. The check never requests the full dashboard snapshot. These periodic POST requests contribute to the dashboard's RPC request count and average latency. After startup, HTTP 429 means the listener is busy if the other local checks pass. Initial startup still requires a valid chain ID. Five failed observations spaced at least 15 seconds apart trigger a restart of the affected child. The log identifies the failing check. Readiness still depends on the consensus head, execution peers and recent verified state.
+
+The history scan remembers successful body decodes in a bounded cache of 2,048 digests. It reads the stored bytes again before using a cached result, so missing or damaged entries remain detectable. The mobile dashboard separately caches fee samples for up to 32 block hashes. The wallet fee estimator keeps its original path. Neither cache stores balances or bypasses account proofs.
 
 ### 0.3.1 · Android consensus listener
 

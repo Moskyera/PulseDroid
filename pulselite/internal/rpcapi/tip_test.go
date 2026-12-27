@@ -216,6 +216,18 @@ func TestSuggestTip369FollowsErigon(t *testing.T) {
 			if got := api.suggestTip(); got.Cmp(tc.want) != 0 {
 				t.Fatalf("suggested tip %s wei, want %s", got, tc.want)
 			}
+			display := NewDashboardGasPrice(api.b)
+			for i := 0; i < 3; i++ {
+				want := new(big.Int).Add(api.b.Chain.Head().BaseFee, tc.want)
+				got, err := display(context.Background())
+				if err != nil || got.ToInt().Cmp(want) != 0 {
+					t.Fatalf("dashboard refresh %d: got %v, %v, want %s", i, got, err, want)
+				}
+				got.ToInt().SetInt64(0) // callers cannot mutate the cache
+			}
+			if api.displayTips != nil {
+				t.Fatal("wallet RPC must not share the dashboard cache")
+			}
 		})
 	}
 }

@@ -404,12 +404,16 @@ func run() error {
 	psrv.RegisterName("net", rpcapi.NewNetAPI(chainCfg.ChainID.Uint64(), peers))
 	psrv.RegisterName("web3", rpcapi.Web3API{})
 
+	displayPrice := full.GasPrice
+	if mobile {
+		displayPrice = rpcapi.NewDashboardGasPrice(mkBackend(false))
+	}
 	st = &status.Service{
 		Version: engineapi.Version, Mode: string(cfg.Mode), ChainID: chainCfg.ChainID.Uint64(),
 		Chain: ch, Beacon: follower.Beacon, Exec: ex, Cache: kv, NetworkHead: engAPI.NetworkHead,
 		DiskTotalLimit: cfg.DiskTotalLimit,
 		GasPrice: func(ctx context.Context) (*big.Int, error) {
-			p, err := full.GasPrice(ctx)
+			p, err := displayPrice(ctx)
 			return (*big.Int)(p), err
 		},
 	}

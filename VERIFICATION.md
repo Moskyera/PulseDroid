@@ -1,12 +1,38 @@
 # PulseDroid verification
 
+## 0.3.2 beta · Supervisor recovery
+
+The previous supervisor used a full dashboard snapshot to decide whether to restart execution. The message `pulselite local API unresponsive for five consecutive checks` identifies a supervisor action. In 0.3.1 the message could follow a failed metrics check, a missing engine JWT file or a failed dashboard request. It cannot identify which one failed.
+
+We ran the packaged 0.3.1 and 0.3.2 supervisors against the same simulated clock, child processes and local HTTP services. Each scenario covered ten simulated minutes. Timeout exceptions were injected so this compares restart decisions, not wall-clock timing.
+
+| Simulated condition | 0.3.1 execution restarts | 0.3.2 execution restarts |
+|---|---:|---:|
+| Dashboard requests time out after startup while the RPC answers | 5 | 0 |
+| All requests to port 8545 time out from second 16 through second 92 | 1 | 1 |
+| RPC returns HTTP 429 after startup while metrics stay healthy | 0 | 0 |
+
+Lighthouse started once in each scenario. The supervisor still requires a valid PulseChain chain ID on startup. A live listener alone does not establish that the node can serve verified balances.
+
+The build passed 42 mobile Python tests, 19 Git installer and shortcut tests and all 19 Go packages on Linux. Tests cover incorrect chain IDs, busy responses, timeouts, fast startup polling, body pruning, damaged stored records and repeated fee samples. The Git installer verified the local release archive and reused the installation on a second start.
+
+### Mainnet check in ARM64 emulation
+
+The test uses the packaged binaries with a fresh Eco data directory, automatic peer discovery and broadcast disabled. The initial consensus checkpoint and the signed peer directory are part of normal startup. There is no remote execution JSON-RPC endpoint.
+
+In a fresh Eco run the first successful WPLS balance and decimals probe was observed 615 seconds after launch at block 28410870. Earlier SNAP connections did not return verifiable state. All 17 checks without a browser Origin header passed, including WPLS, HEX, PLSX and the PulseX V2 router. The browser extension preflight is a separate optional check. No transaction was signed or sent.
+
+The last six probes at 15-second intervals all passed. Across 46 status samples over 690 seconds, both processes launched once and the supervisor reported no failed health checks. The final block was 28410877. Waiting for proofs is part of startup and this duration will vary by network and peer availability.
+
+Physical Android screen-off behavior still needs to be retested after this update. A short successful run cannot establish round-the-clock availability.
+
 ## 0.3.1 beta · Lighthouse startup on restricted networks
 
 A phone running 0.3.0 reported an initialized beacon database followed by a libp2p listener error, `rtnetlink socket closed`, and shutdown. Its execution peers remained connected.
 
 We tested the ARM64 binaries under QEMU on Linux with new netlink sockets denied to the Lighthouse process. This exercises an interface restriction and does not reproduce the entire Android environment. The wildcard listener failed with a permission error. The same binary on the same connection restarted with a concrete local IPv4 listener, resumed the database and synced. The kernel error differed from the one on the phone.
 
-With the 0.3.1 package and that restriction, a fresh Eco run first reported the local consensus API reachable at 33 seconds. The observed gap fell from 119 slots to zero by 79 seconds. The execution client followed mainnet blocks. These times are individual samples. A physical phone retest, real network handover and long-duration locked-screen testing remain pending.
+With the 0.3.1 package and that restriction, a fresh Eco run first reported the local consensus API reachable at 33 seconds. The observed gap fell from 119 slots to zero by 79 seconds. The execution client followed mainnet blocks. These times are individual samples. Consensus startup subsequently succeeded on an affected phone. The test did not establish reliable execution with a locked screen.
 
 The 19 Git launcher and shortcut tests and 38 mobile supervisor and diagnostic tests passed. Simulated network changes covered an offline start, missing or transient routes and a lasting address change that restarted only Lighthouse. The released ARM64 executables and libraries are byte-identical to 0.3.0. The networking change is in the Python supervisor.
 

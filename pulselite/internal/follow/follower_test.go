@@ -384,6 +384,40 @@ func TestFillBodiesStopsAtFailure(t *testing.T) {
 	}
 }
 
+func TestFillBodiesAfterPruneAndRewind(t *testing.T) {
+	tc := testutil.NewChain(3)
+	hist := &fakeHistory{tc: tc}
+	ch := newChain(t, tc, 1)
+	defer ch.Close()
+	f := &Follower{Chain: ch, History: hist}
+	first := tc.Blocks[0].Hash()
+	ch.AddBlock(tc.Blocks[0])
+	if !ch.HasBody(first) {
+		t.Fatal("stored body missing before prune")
+	}
+	for _, block := range tc.Blocks[1:] {
+		ch.AddHeader(block.Header())
+	}
+	for _, hash := range []common.Hash{first, tc.Blocks[2].Hash(), first} {
+		if _, err := ch.SetHead(hash); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ch.Body(first) != nil {
+		t.Fatal("first body was not pruned")
+	}
+	// Receipts alone do not prove the body is still available.
+	if err := ch.SetReceipts(first, tc.Receipts[0]); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 3; i++ {
+		f.fillBodies(context.Background(), 64)
+	}
+	if b, r := hist.counts(); b != 1 || r != 0 || ch.Body(first) == nil {
+		t.Fatalf("fetched %d bodies, %d receipts, want the pruned body once", b, r)
+	}
+}
+
 func TestFetchBodyAndReceipts(t *testing.T) {
 	f, tc, hist, _ := newFollower(t, 2)
 	b := tc.Blocks[1]

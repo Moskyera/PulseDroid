@@ -150,6 +150,48 @@ def local_get(port, path):
     return None
 
 
+def rpc_failure():
+    """Probe the private wallet endpoint without rendering the dashboard.
+
+    Chain ID works even before Lighthouse is started. The independent
+    /health probe checks chain access. Proof readiness remains separate.
+    """
+    c = http.client.HTTPConnection(IP, 8545, timeout=3)
+    try:
+        c.request("POST", "/", b'{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}',
+                  {"Content-Type": "application/json"})
+        response = c.getresponse()
+        if response.status != 200:
+            return f"RPC HTTP {response.status}"
+        result = json.loads(response.read(4096))
+        if not (isinstance(result, dict) and result.get("jsonrpc") == "2.0"
+                and type(result.get("id")) is int and result["id"] == 1
+                and result.get("result") == "0x171" and "error" not in result):
+            return "unexpected chain ID response"
+    except TimeoutError:
+        return "RPC timeout"
+    except ConnectionRefusedError:
+        return "RPC connection refused"
+    except (OSError, ValueError, http.client.HTTPException):
+        return "RPC transport or response error"
+    finally:
+        c.close()
+    return None
+
+
+def execution_check(health, started=False):
+    if not isinstance(health, dict) or health.get("mode") != "rpc":
+        return "metrics health unavailable"
+    if not (DATA / "jwt.hex").is_file():
+        return "engine JWT unavailable"
+    failure = rpc_failure()
+    # A full set of client slots still gives us a live HTTP response. Require
+    # an actual chain ID before the first launch of the consensus client.
+    if started and failure == "RPC HTTP 429":
+        return None
+    return failure
+
+
 def known_peers():
     # Lighthouse-Pulse 2.5.1 can stop on bad discovery records. Keep only
     # public outbound TCP peers to recover without repeating discovery.
@@ -191,6 +233,7 @@ class Service:
         self.name = name
         self.proc = None
         self.since = self.due = self.failures = self.misses = 0
+        self.next_miss = 0
         self.started = False
 
     def launch(self, argv, env, now):
@@ -217,14 +260,21 @@ class Service:
         self.stopped(now, f"exited ({rc})")
         return False
 
-    def watch(self, alive, now, grace):
+    def watch(self, alive, now, grace, reason=None):
         if alive:
+            if self.misses:
+                log(self.name, "health recovered after", self.misses, "failed checks")
             self.started = True
             self.misses = 0
             if now - self.since >= 300:
                 self.failures = 0
-        elif self.started or now - self.since >= grace:
+        elif (self.started or now - self.since >= grace) and (not self.misses or now >= self.next_miss):
+            # A starting execution process can make the supervisor poll every
+            # two seconds. Never let this shorten either service's failure window.
+            self.next_miss = now + 15
             self.misses += 1
+            if reason:
+                log(self.name, "health check", self.misses, "of 5 failed |", reason)
             if self.misses >= 5:
                 self.stopped(now, "local API unresponsive for five consecutive checks")
 
@@ -294,16 +344,16 @@ def supervisor(profile, tx):
                     raise RuntimeError("Less than 512 MiB free. Stopping to protect phone storage.")
                 health = {}
                 if el.proc is not None:
-                    health = local_get(6060, "/health") or {}
-                    ok = bool(health) and (DATA / "jwt.hex").is_file()
-                    if ok:
-                        ok = bool(local_get(8545, "/api/status"))
-                    el.watch(ok, now, 90)
-                    if not el.started:
+                    health = local_get(6060, "/health")
+                    if not isinstance(health, dict):
+                        health = {}
+                    failure = execution_check(health, el.started)
+                    el.watch(failure is None, now, 90, failure)
+                    if not el.started and now - el.since < 90:
                         next_check = now + 2
                 if cl.proc is not None:
                     beacon = local_get(3500, "/eth/v1/node/syncing") or {}
-                    cl.watch(bool(beacon.get("data")), now, 300)
+                    cl.watch(bool(beacon.get("data")), now, 300, "consensus API unavailable")
                     if cl.proc is None:
                         recovery = False
                         continue

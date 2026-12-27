@@ -169,7 +169,7 @@ func (f *Follower) fillBodies(ctx context.Context, max int) {
 		if !ok {
 			break
 		}
-		if f.Chain.Body(hash) == nil {
+		if !f.Chain.HasBody(hash) {
 			if err := f.FetchBody(ctx, hash); err != nil {
 				log.Debug("Body backfill failed", "number", n, "err", err)
 				return

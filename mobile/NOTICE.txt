@@ -1,7 +1,7 @@
-PulseDroid 0.3.1 beta · Homedroid ARM64
+PulseDroid 0.3.2 beta · Homedroid ARM64
 
-Community repository and source for v0.3.1-beta
-https://github.com/Moskyera/PulseDroid/tree/v0.3.1-beta
+Community repository and source for v0.3.2-beta
+https://github.com/Moskyera/PulseDroid/tree/v0.3.2-beta
 
 Built from Dev Juyoung's PulseChain Lite RPC v0.9.12 (Apache-2.0)
 https://gitlab.com/DevJuyoung/pulsechain-lite-rpc/-/tree/53fae7a302a043c1be6568d473bbd5489f98a83b
@@ -21,6 +21,9 @@ PulseDroid changes in the accompanying source distribution
   https://gitlab.com/pulsechaincom/go-pulse/-/tree/60db0c8ad721b778c4ddfd0d72c0e675f1bb472a
   plus golang.org/x/time/rate v0.9.0 and golang.org/x/sync/singleflight v0.12.0
   internal/rpcapi/eth.go — optional chain-protected transaction broadcast
+  and a separate cache for the dashboard's block fee samples
+  internal/chain/chain.go and internal/follow/follower.go — reuse successful
+  block body decoding checks during history scans
   internal/status/status.go and dashboard.html — metrics and localized UI
   mobile/ — launcher, packaging, diagnostics, documentation and tests
 

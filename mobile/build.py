@@ -14,7 +14,7 @@ import fetch
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GO = ROOT / "pulselite"
-VERSION = "0.9.12-pd.3"
+VERSION = "0.9.12-pd.4"
 
 
 def checksum(path):

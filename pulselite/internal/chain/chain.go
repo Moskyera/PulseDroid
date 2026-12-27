@@ -8,10 +8,12 @@
 package chain
 
 import (
+	"crypto/sha256"
 	"errors"
 	"sync"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/common/lru"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/ethdb"
 	"github.com/ethereum/go-ethereum/ethdb/memorydb"
@@ -65,6 +67,9 @@ type Chain struct {
 
 	bodyPruned uint64                 // bodies/receipts below this number have been deleted
 	late       map[common.Hash]uint64 // bodies/receipts stored below bodyPruned, by number
+
+	// Remember successful RLP decodes, never the presence of a database key.
+	decodedBodies *lru.Cache[[sha256.Size]byte, struct{}]
 }
 
 // Open opens the chain window at dir. Pass dir == "" for an in-memory store.
@@ -89,6 +94,8 @@ func Open(dir string, cfg *params.ChainConfig, win Windows) (*Chain, error) {
 		valid:   make(map[common.Hash]bool),
 		txs:     make(map[common.Hash]TxLoc),
 		late:    make(map[common.Hash]uint64),
+		// Room for the 1025-block Home window plus new heads between scans.
+		decodedBodies: lru.NewCache[[sha256.Size]byte, struct{}](2048),
 	}
 	if err := c.load(); err != nil {
 		db.Close()
@@ -211,12 +218,35 @@ func (c *Chain) IsCanonical(hash common.Hash) bool {
 	return h != nil && c.canon[h.Number.Uint64()] == hash
 }
 
+// HasBody reports whether Body would return a decodable body. Backfill scans
+// the whole window repeatedly. Reading the current bytes before consulting the
+// cache keeps pruning, read errors and damaged records visible on every scan.
+func (c *Chain) HasBody(hash common.Hash) bool {
+	enc, err := c.db.Get(numKey(prefixBody, hash))
+	if err != nil || len(enc) == 0 {
+		return false
+	}
+	digest := sha256.Sum256(enc)
+	if _, ok := c.decodedBodies.Get(digest); ok {
+		return true
+	}
+	if decodeBody(enc) == nil {
+		return false
+	}
+	c.decodedBodies.Add(digest, struct{}{})
+	return true
+}
+
 // Body returns a stored block body.
 func (c *Chain) Body(hash common.Hash) *types.Body {
 	enc, err := c.db.Get(numKey(prefixBody, hash))
 	if err != nil || len(enc) == 0 {
 		return nil
 	}
+	return decodeBody(enc)
+}
+
+func decodeBody(enc []byte) *types.Body {
 	body := new(types.Body)
 	if err := rlp.DecodeBytes(enc, body); err != nil {
 		return nil

@@ -97,8 +97,7 @@ class Phone(unittest.TestCase):
         def get(port, path):
             if port == 6060:
                 return {"watchedDisk": 0, "mode": "rpc"}
-            if port == 8545:
-                return {"state": "starting"}
+            self.assertNotEqual(port, 8545, "Dashboard GET is not a liveness check")
             if port == 3500:
                 return {"data": {"is_syncing": True}}
         with tempfile.TemporaryDirectory() as tmp, patch.object(m, "DATA", Path(tmp)), \
@@ -106,6 +105,7 @@ class Phone(unittest.TestCase):
                 patch.object(m.time, "monotonic", side_effect=lambda: now[0]), \
                 patch.object(m.STOP, "wait", side_effect=sleep), \
                 patch.object(m, "local_get", side_effect=get), \
+                patch.object(m, "rpc_failure", return_value=None), \
                 patch.object(m, "peer_ipv4", side_effect=routes):
             (m.DATA / "jwt.hex").touch()
             m.STOP.clear()
@@ -145,6 +145,83 @@ class Phone(unittest.TestCase):
             (m.DATA / "recent-sync").touch()
             self.assertFalse(m.new_checkpoint(time.time() + 300))
             self.assertTrue(m.new_checkpoint(time.time() + 7 * 3600))
+
+    def test_local_rpc_probe(self):
+        with patch.object(m.http.client, "HTTPConnection") as connect:
+            c = connect.return_value
+            response = c.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"jsonrpc":"2.0","id":1,"result":"0x171"}'
+            self.assertIsNone(m.rpc_failure())
+            connect.assert_called_once_with("127.0.0.2", 8545, timeout=3)
+            method, path, body, headers = c.request.call_args.args
+            self.assertEqual((method, path, headers), ("POST", "/", {"Content-Type": "application/json"}))
+            self.assertEqual(m.json.loads(body), {"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]})
+            c.close.assert_called_once()
+            for junk in [b'{}', b'[]', b'not-json', b'{"jsonrpc":"2.0","id":1,"result":"0x1"}',
+                         b'{"jsonrpc":"2.0","id":true,"result":"0x171"}',
+                         b'{"jsonrpc":"2.0","id":1,"result":"0x171","error":{}}']:
+                response.read.return_value = junk
+                self.assertTrue(m.rpc_failure())
+            response.status = 429
+            self.assertEqual(m.rpc_failure(), "RPC HTTP 429")
+            for exc, reason in [(TimeoutError(), "RPC timeout"), (ConnectionRefusedError(), "RPC connection refused")]:
+                c.request.side_effect = exc
+                self.assertEqual(m.rpc_failure(), reason)
+
+    def test_slow_dashboard_does_not_kill_responsive_rpc(self):
+        svc = m.Service("pulselite")
+        svc.proc = Mock()
+        svc.proc.poll.return_value = None
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, "DATA", Path(tmp)), \
+                patch.object(m, "rpc_failure", return_value=None) as rpc:
+            self.assertTrue(m.execution_check({"mode": "rpc"}))
+            (m.DATA / "jwt.hex").touch()
+            self.assertTrue(m.execution_check({}))
+            rpc.assert_not_called()
+            for i in range(10):
+                svc.watch(m.execution_check({"mode":"rpc"}) is None, 100+i*15, 90)
+            svc.proc.terminate.assert_not_called()
+            self.assertEqual(rpc.call_count, 10)
+            rpc.return_value = "RPC timeout"
+            for i in range(5):
+                svc.watch(m.execution_check({"mode":"rpc"}) is None, 250+i*15, 90)
+            self.assertIsNone(svc.proc)
+
+    def test_busy_rpc_requires_healthy_metrics_and_prior_start(self):
+        svc = m.Service("pulselite")
+        svc.proc = Mock()
+        svc.proc.poll.return_value = None
+        with tempfile.TemporaryDirectory() as tmp, patch.object(m, "DATA", Path(tmp)), \
+                patch.object(m, "rpc_failure", return_value="RPC HTTP 429") as rpc:
+            (m.DATA / "jwt.hex").touch()
+            health = {"mode": "rpc"}
+            self.assertTrue(m.execution_check(health, svc.started))
+            self.assertFalse(svc.started)
+            rpc.return_value = None
+            svc.watch(m.execution_check(health) is None, 2, 90)
+            rpc.return_value = "RPC HTTP 429"
+            for i in range(6):
+                svc.watch(m.execution_check(health, svc.started) is None, 20+i*15, 90)
+            self.assertEqual(svc.misses, 0)
+            svc.proc.terminate.assert_not_called()
+            self.assertTrue(m.execution_check(None, svc.started))
+            self.assertTrue(m.execution_check({"mode": "wrong"}, svc.started))
+
+    def test_fast_execution_startup_polls_do_not_kill_consensus(self):
+        svc = m.Service("Lighthouse")
+        svc.proc = Mock()
+        svc.proc.poll.return_value = None
+        svc.watch(True, 0, 300)
+        for now in range(2, 62, 2):
+            svc.watch(False, now, 300)
+        self.assertEqual(svc.misses, 4)
+        svc.proc.terminate.assert_not_called()
+        svc.watch(True, 62, 300)
+        self.assertEqual(svc.misses, 0)
+        for now in range(63, 124, 15):
+            svc.watch(False, now, 300)
+        self.assertIsNone(svc.proc)
 
     def test_short_outage_does_not_restart(self):
         svc=m.Service("pulselite")
@@ -196,13 +273,14 @@ class Phone(unittest.TestCase):
         def get(port,path):
             if 310<=now[0]<=340: return None
             if port==6060: return {"watchedDisk":0, "mode":"rpc"}
-            if port==8545: return {"ready":False,"state":"syncing"}
+            self.assertNotEqual(port, 8545, "No call to the dashboard from the supervisor")
             if port==3500: return {"data":{"is_syncing":True,"sync_distance":"32"}}
         with tempfile.TemporaryDirectory() as tmp, patch.object(m,"DATA",Path(tmp)), \
                 patch.object(m.subprocess,"Popen",side_effect=launch), \
                 patch.object(m.time,"monotonic",side_effect=lambda: now[0]), \
                 patch.object(m.STOP,"wait",side_effect=sleep), \
                 patch.object(m,"local_get",side_effect=get), \
+                patch.object(m,"rpc_failure",return_value=None), \
                 patch.object(m,"peer_ipv4",return_value="192.168.1.2"):
             (m.DATA/"jwt.hex").touch()
             m.STOP.clear()

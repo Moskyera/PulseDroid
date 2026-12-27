@@ -15,6 +15,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"github.com/ethereum/go-ethereum/common/lru"
 	"github.com/ethereum/go-ethereum/common/math"
 	"github.com/ethereum/go-ethereum/consensus/misc/eip1559"
 	"github.com/ethereum/go-ethereum/core"
@@ -77,10 +78,22 @@ type HeaderSource interface {
 var ErrNotInWindow = errors.New("not available in lite node: outside the recent block window")
 
 // EthAPI implements the eth namespace.
-type EthAPI struct{ b *Backend }
+type EthAPI struct {
+	b           *Backend
+	displayTips *lru.Cache[common.Hash, []*big.Int]
+}
 
 // NewEthAPI creates the eth namespace handler.
 func NewEthAPI(b *Backend) *EthAPI { return &EthAPI{b: b} }
+
+// NewDashboardGasPrice keeps the mobile status page from recovering every
+// transaction sender for the same 20 blocks on each refresh. It is separate
+// from the RPC handler used by wallets. A new canonical hash always misses.
+func NewDashboardGasPrice(b *Backend) func(context.Context) (*hexutil.Big, error) {
+	api := NewEthAPI(b)
+	api.displayTips = lru.NewCache[common.Hash, []*big.Int](32)
+	return api.GasPrice
+}
 
 func (api *EthAPI) cfgChainID() *big.Int { return api.b.Exec.Config().ChainID }
 
@@ -749,7 +762,14 @@ func (api *EthAPI) sampleTip() *big.Int {
 		if h == nil {
 			break
 		}
-		body := api.b.Chain.Body(h.Hash())
+		hash := h.Hash()
+		if api.displayTips != nil {
+			if sampled, hit := api.displayTips.Get(hash); hit && api.b.Chain.HasBody(hash) {
+				tips = append(tips, sampled...)
+				continue
+			}
+		}
+		body := api.b.Chain.Body(hash)
 		if body == nil {
 			continue
 		}
@@ -768,7 +788,12 @@ func (api *EthAPI) sampleTip() *big.Int {
 		}
 		sort.Slice(blockTips, func(a, b int) bool { return blockTips[a].Cmp(blockTips[b]) < 0 })
 		n := max(len(blockTips)*o.percent/100, 3)
-		tips = append(tips, blockTips[:min(n, len(blockTips), 1000)]...)
+		sampled := blockTips[:min(n, len(blockTips), 1000)]
+		if api.displayTips != nil {
+			// Copy only the retained range. The full block may be much larger.
+			api.displayTips.Add(hash, append([]*big.Int(nil), sampled...))
+		}
+		tips = append(tips, sampled...)
 	}
 	if len(tips) == 0 {
 		return new(big.Int).Set(o.none)
