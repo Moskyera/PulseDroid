@@ -4,9 +4,11 @@
 
 Run a personal **PulseChain mainnet RPC** on an ARM64 Android phone with [Homedroid](https://github.com/sudiptacmd/homedroid). The node discovers peers automatically and verifies recent balances and contract reads. Running it requires no wallet, payment, root access or hosted RPC account.
 
-[Installation guide](docs/INSTALLATION.md) · [0.3.0 beta release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.0-beta) · [Mainnet tests](VERIFICATION.md) · [Technical notes](TECHNICAL.md)
+[Installation guide](docs/INSTALLATION.md) · [0.3.1 beta release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.1-beta) · [Mainnet tests](VERIFICATION.md) · [Technical notes](TECHNICAL.md)
 
 ## Start with Homedroid
+
+> **Upgrading from 0.3.0?** If Consensus turns red and the logs say `rtnetlink socket closed` or `All listeners are closed`, select **Deployments → pulsedroid → Redeploy** once with branch `main`. Version 0.3.1 selects the active IPv4 address automatically for Lighthouse P2P. Keep Wi-Fi connected and allow time for the download and sync. No manual IP address or port forwarding is needed.
 
 1. Install [Homedroid 2.1.1 for ARM64](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) if needed. Choose `homedroid-2.1.1-arm64-v8a.apk`. Tap **Start server**.
 2. In the Homedroid app, tap **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Use the copy button below to paste this single line into **Repository URL**.
@@ -64,7 +66,7 @@ The ARM64 build passed **18 of 18 read checks** on mainnet under Linux emulation
 
 > **Experimental beta.** Physical Android devices, continuous screen-off operation, 24/7 availability and wallet or dapp interfaces remain unverified. Keep your previous RPC available. The read checks do not cover staking, swaps or sending transactions. On-chain transactions require a separate wallet and network fees.
 
-- [Download the four-language guide](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.0-beta/START.html) and open it locally in English, Ελληνικά, Français or Deutsch.
+- [Download the four-language guide](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.1-beta/START.html) and open it locally in English, Ελληνικά, Français or Deutsch.
 - [Use the optional manual ZIP installation](docs/INSTALLATION.md#optional-zip-fallback) if Git is unavailable.
 - [Report a device test](https://github.com/Moskyera/PulseDroid/issues/new?template=device-report.md) with private information removed.
 

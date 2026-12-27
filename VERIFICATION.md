@@ -1,4 +1,16 @@
-# PulseDroid 0.3.0 beta verification
+# PulseDroid verification
+
+## 0.3.1 beta · Lighthouse startup on restricted networks
+
+A phone running 0.3.0 reported an initialized beacon database followed by a libp2p listener error, `rtnetlink socket closed`, and shutdown. Its execution peers remained connected.
+
+We tested the ARM64 binaries under QEMU on Linux with new netlink sockets denied to the Lighthouse process. This exercises an interface restriction and does not reproduce the entire Android environment. The wildcard listener failed with a permission error. The same binary on the same connection restarted with a concrete local IPv4 listener, resumed the database and synced. The kernel error differed from the one on the phone.
+
+With the 0.3.1 package and that restriction, a fresh Eco run first reported the local consensus API reachable at 33 seconds. The observed gap fell from 119 slots to zero by 79 seconds. The execution client followed mainnet blocks. These times are individual samples. A physical phone retest, real network handover and long-duration locked-screen testing remain pending.
+
+The 19 Git launcher and shortcut tests and 38 mobile supervisor and diagnostic tests passed. Simulated network changes covered an offline start, missing or transient routes and a lasting address change that restarted only Lighthouse. The released ARM64 executables and libraries are byte-identical to 0.3.0. The networking change is in the Python supervisor.
+
+## 0.3.0 beta · Original measurements
 
 ## Scope
 

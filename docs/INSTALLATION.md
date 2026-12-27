@@ -16,13 +16,13 @@ Run a personal PulseChain mainnet RPC in Homedroid. The default profile is **Eco
 3. Keep branch **main** and runtime **Auto** (shown as **Detect automatically**). Leave build command, start command and environment variables blank. Keep **Redeploy when the branch changes**, **Replicated** and **Load-balance across phones** off. Tap **Create**.
 4. Tap **Open** in the control panel on the phone or visit [http://127.0.0.2:8545/dashboard](http://127.0.0.2:8545/dashboard). Wait for **Ready** and [four green checks](#3-verify-the-node). The wallet RPC is `http://127.0.0.2:8545` without `/dashboard`.
 
-On first launch the installer fetches the pinned ARM64 ZIP from GitHub Releases and checks its SHA-256 digest before extraction. It reuses the runtime under `~/.pulsedroid-runtime` on later starts. Homedroid [detects Python](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/DeployCore.kt#L23-L36) and [starts the root `main.py`](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/DeployCore.kt#L65-L72). No manual ZIP upload is needed for this route.
+On first launch the installer fetches the pinned ARM64 ZIP from GitHub Releases and checks its SHA-256 digest before extraction. It reuses the runtime under `~/.pulsedroid-runtime` on later starts. Homedroid [detects Python](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/DeployCore.kt#L23-L36) and [starts the root `main.py`](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/DeployCore.kt#L65-L72). No manual ZIP upload is needed for this route.
 
 [Optional ZIP fallback](#optional-zip-fallback) · [Connect a wallet](#4-connect-locally-or-through-ssh) · [Test the locked screen](#5-test-with-the-screen-locked) · [Troubleshooting](#troubleshooting-and-rollback)
 
 ## 1. Check your phone
 
-Homedroid 2.1.1 requires Android 8.0 or newer (API 26). PulseDroid also requires **64-bit ARM Android** and a **64-bit ARM Linux environment** inside Homedroid. A 64-bit processor running a 32-bit OS cannot run this build. Choose the `arm64-v8a` APK. The [Homedroid download guide](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/README.md#download) lists the APKs and [Android documents the ARM64 ABI](https://developer.android.com/ndk/guides/abis#arm64-v8a).
+Homedroid 2.1.1 requires Android 8.0 or newer (API 26). PulseDroid also requires **64-bit ARM Android** and a **64-bit ARM Linux environment** inside Homedroid. A 64-bit processor running a 32-bit OS cannot run this build. Choose the `arm64-v8a` APK. The [Homedroid download guide](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/README.md#download) lists the APKs and [Android documents the ARM64 ABI](https://developer.android.com/ndk/guides/abis#arm64-v8a).
 
 If you already use Android Debug Bridge, run `adb shell getprop ro.product.cpu.abilist` from your computer. Look for `arm64-v8a`. You can skip this check if you install the ARM64-specific APK successfully.
 
@@ -67,7 +67,7 @@ Download `homedroid-2.1.1-arm64-v8a.apk` and `SHA256SUMS` from the [official Hom
 3. If you want the server to return after a reboot, enable **Settings → Server → Start on boot**. Unlock the phone once after restarting and verify readiness again.
 4. On the Homedroid home screen, tap **Deployments** to open the built-in panel. If you prefer to use a browser, `localhost:8800` is the Homedroid administration panel. Its login password is available on the Homedroid home screen under **Password → Copy password**. Use it only for Homedroid administration. The PulseDroid dashboard on port `8545` never asks for it.
 
-Homedroid checks the [battery exemption](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/SettingsActivity.kt#L304-L306) in its Android app. The Python deployment cannot grant that permission. See the [Homedroid setup instructions](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/README.md#getting-started).
+Homedroid checks the [battery exemption](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/SettingsActivity.kt#L304-L306) in its Android app. The Python deployment cannot grant that permission. See the [Homedroid setup instructions](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/README.md#getting-started).
 
 Continue with the [three-field Git setup](#quick-start-with-homedroid-from-git).
 
@@ -129,7 +129,7 @@ ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHON
 ```
 
 3. Leave this terminal open. On the computer, open [the forwarded dashboard](http://127.0.0.1:8545/dashboard).
-4. For desktop checks, download and extract **Source code (zip)** from the [same release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.0-beta) on the computer. Open a second terminal in the extracted folder containing `mobile/`. With Python 3 installed, run `python3 mobile/wallet_check.py --ssh`.
+4. For desktop checks, download and extract **Source code (zip)** from the [same release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.1-beta) on the computer. Open a second terminal in the extracted folder containing `mobile/`. With Python 3 installed, run `python3 mobile/wallet_check.py --ssh`.
 
 If an extension needs cross-origin access, set `PD_WALLET_ORIGINS` to the installed wallet extension's exact verified origin and apply the [settings change](#optional-settings-and-updates). Supported origins start with `chrome-extension://` or `moz-extension://`. Omit paths and trailing slashes. Never add a website or wildcard. Repeat the desktop check with `--origin` followed by that exact origin. A dapp should connect through the wallet.
 
@@ -137,7 +137,7 @@ If an extension needs cross-origin access, set `PD_WALLET_ORIGINS` to the instal
 
 ## 5. Test with the screen locked
 
-Homedroid's [foreground service](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/ServerService.kt#L217-L237) holds CPU and Wi-Fi locks. [Android Doze](https://developer.android.com/training/monitoring-device-state/doze-standby), [Low Power Standby](https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled%28%29) and manufacturer policies can still interrupt network access. Check your actual phone.
+Homedroid's [foreground service](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/ServerService.kt#L217-L237) holds CPU and Wi-Fi locks. [Android Doze](https://developer.android.com/training/monitoring-device-state/doze-standby), [Low Power Standby](https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled%28%29) and manufacturer policies can still interrupt network access. Check your actual phone.
 
 1. Wait for readiness. Leave the SSH tunnel open and keep the computer awake. From the same source checkout on the computer, start a one-hour test.
 
@@ -152,14 +152,24 @@ python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.
 
 Use this route if Git is unavailable or you prefer to verify and upload a fixed release manually. Choose one installation method. The Git and ZIP deployments would compete for the same name, ports and data directory.
 
-1. Download **`PulseDroid-ARM64.zip`** and `SHA256SUMS.txt` from the [v0.3.0-beta release assets](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.0-beta). GitHub's automatic source archives lack the executable files.
+1. Download **`PulseDroid-ARM64.zip`** and `SHA256SUMS.txt` from the [v0.3.1-beta release assets](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.1-beta). GitHub's automatic source archives lack the executable files.
 2. Use the [checksum command for your computer](#2-install-homedroid), replacing the APK filename with `PulseDroid-ARM64.zip`. Match its digest against `SHA256SUMS.txt`. Stop if it differs.
 3. In Homedroid choose **Deployments → New deployment → Upload an archive**. Enter `pulsedroid` and port `8545`. Keep **Detect automatically** or select **Python**. Leave build command, start command and environment variables blank. Leave replication and load balancing off.
 4. Select **Create → Upload the project** and choose the intact ZIP. Follow the [same readiness checks](#3-verify-the-node). For an explicit start command, use `exec python3 main.py`.
 
-See Homedroid's [archive upload guide](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/docs/guides/deploy-hooks.md#github-actions-build-in-ci-upload-the-result).
+See Homedroid's [archive upload guide](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/docs/guides/deploy-hooks.md#github-actions-build-in-ci-upload-the-result).
 
 ## Troubleshooting and rollback
+
+### Green Peers and red Consensus
+
+The Peers check covers the execution client. The separate Lighthouse consensus client can still be offline. In **Deployments → pulsedroid → Logs**, look for `rtnetlink socket closed` followed by `All listeners are closed. Unable to listen`. On affected Android phones the old wildcard listener could fail immediately after the beacon database opened.
+
+1. Connect the phone to Wi-Fi with IPv4 access. For **From Git** on `main`, choose **Redeploy** once. If you pinned a release, update the branch to `v0.3.1-beta` and redeploy. For manual installations, upload the new ARM64 ZIP. Leave the existing data directory in place.
+2. Check for `[PulseDroid v0.3.1-beta] Verified ARM64 package` on Git deployments and `P2P bound to the active IPv4 route` in the startup log. If the launcher says it is waiting for IPv4, it will retry automatically. An older installation may refresh its consensus checkpoint during startup.
+3. Check that Consensus stays reachable and the slot gap falls. The [local sync endpoint](http://127.0.0.2:3500/eth/v1/node/syncing) should return JSON on the phone once Lighthouse has opened its HTTP API. The node still needs all four green checks to serve verified reads.
+
+Keep HTTP and wallet addresses unchanged. A change of Wi-Fi address can briefly interrupt sync while Lighthouse reconnects. Remove IP addresses, peer IDs and ENR records from logs before posting them.
 
 ### Running but Open shows “Connection refused”
 

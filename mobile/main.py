@@ -90,9 +90,38 @@ def lighthouse():
     return [str(LOADER), "--library-path", str(LIB), str(BEACON)]
 
 
-def consensus(profile, fresh, peers):
+def usable_ipv4(value):
+    ip = ipaddress.IPv4Address(value)
+    return not (ip.is_loopback or ip.is_unspecified or ip.is_link_local
+                or ip.is_multicast or ip.is_reserved or ip.packed[0] == 0)
+
+
+def peer_ipv4():
+    """Ask the kernel for the P2P source address without enumerating interfaces.
+
+    UDP connect selects a route without sending a datagram. The destinations
+    are two existing PulseChain bootnodes. No DNS or RPC query is involved.
+    """
+    for host in ("5.9.124.244", "148.251.54.222"):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as route:
+                route.connect((host, 30303))
+                address = route.getsockname()[0]
+            if usable_ipv4(address):
+                return address
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def consensus(profile, fresh, peers, address):
+    # A wildcard bind starts libp2p interface watchers that can fail with
+    # "rtnetlink socket closed" on Android. Bind only the P2P transports here.
+    if not address or not usable_ipv4(address):
+        raise ValueError("A local IPv4 route is required for Lighthouse P2P")
     args = lighthouse() + [
         "bn", "--network=pulsechain", "--datadir=" + str(DATA / "consensus"),
+        "--listen-address=" + address,
         f"--execution-endpoint=http://{IP}:8551", "--execution-jwt=" + str(DATA / "jwt.hex"),
         "--checkpoint-sync-url=" + CHECKPOINT, "--http", f"--http-address={IP}",
         "--http-port=3500", "--port=13000", "--disable-upnp", "--disable-deposit-contract-sync",
@@ -229,6 +258,8 @@ def supervisor(profile, tx):
     log(f"On this phone open http://{IP}:8545/dashboard and wait for Ready")
     el, cl = Service("pulselite"), Service("Lighthouse")
     fresh, recovery, peers = new_checkpoint(time.time()), False, []
+    bound, pending, route = None, None, None
+    waiting_for_route = False
     next_check = next_save = next_peers = 0
     last_rotation = -1000
     watch = continuity.ResumeWatch()
@@ -245,6 +276,20 @@ def supervisor(profile, tx):
                 recovery = bool(peers) and not recovery
             if now >= next_check:
                 next_check = now + 15
+                route = peer_ipv4()
+                # Require the same new route twice. A brief sleep or a lost
+                # signal alone should never tear down a working consensus node.
+                if cl.proc is not None and route and route != bound:
+                    if pending == route:
+                        log("IPv4 route changed. Restarting Lighthouse only.")
+                        terminate(cl.proc)
+                        cl.proc = None
+                        cl.due, cl.failures = now, 0
+                        recovery, pending = False, None
+                    else:
+                        pending = route
+                else:
+                    pending = None
                 if shutil.disk_usage(DATA).free < (512 << 20):
                     raise RuntimeError("Less than 512 MiB free. Stopping to protect phone storage.")
                 health = {}
@@ -286,11 +331,17 @@ def supervisor(profile, tx):
                         (DATA / "recent-sync").touch(mode=0o600)
                         next_save = now + 180
             if el.started and cl.proc is None and now >= cl.due and not STOP.is_set():
-                log("Starting Lighthouse", "(new checkpoint)" if fresh else "(resume)")
-                cl.launch(consensus(profile, fresh, peers if recovery else []), env, now)
-                if fresh:
-                    last_rotation = now
-                fresh = False
+                if route:
+                    log("Starting Lighthouse", "(new checkpoint)" if fresh else "(resume)",
+                        "| P2P bound to the active IPv4 route")
+                    cl.launch(consensus(profile, fresh, peers if recovery else [], route), env, now)
+                    bound, pending, waiting_for_route = route, None, False
+                    if fresh:
+                        last_rotation = now
+                    fresh = False
+                elif not waiting_for_route:
+                    log("Waiting for an IPv4 network to start Lighthouse. Check Wi-Fi.")
+                    waiting_for_route = True
             STOP.wait(2)
     finally:
         terminate(cl.proc)

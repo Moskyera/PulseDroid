@@ -1,6 +1,6 @@
-# PulseDroid 0.3.0 beta technical notes
+# PulseDroid 0.3.1 beta technical notes
 
-See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.0-beta/START.html) for English, Ελληνικά, Français and Deutsch.
+See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.1-beta/START.html) for English, Ελληνικά, Français and Deutsch.
 
 ## From Git startup
 
@@ -15,6 +15,14 @@ No wallet, subscription, recovery phrase, private key or payment is needed to ru
 **Experimental.** The ARM64 mainnet test reached verified WPLS balance, HEX and PulseX V2 reads after an initial wait for SNAP peers. See [measurements and limitations](VERIFICATION.md). This release has no demonstrated 24/7 uptime. Do not select this beta as your only wallet endpoint. Never interpret a pending or failed read as zero.
 
 ## What changed
+
+### 0.3.1 · Android consensus listener
+
+The default wildcard P2P listener can activate a network interface watcher on Android. A reported failure showed `rtnetlink socket closed` followed by Lighthouse exiting after initialization. Both [libp2p TCP](https://github.com/libp2p/rust-libp2p/blob/libp2p-tcp-v0.41.0/transports/tcp/src/lib.rs#L384-L399) and [QUIC](https://github.com/libp2p/rust-libp2p/blob/libp2p-quic-v0.10.2/transports/quic/src/transport.rs#L460-L471) use a different code path for an explicit listener address.
+
+The supervisor asks the kernel to select the local IPv4 source address for an existing PulseChain bootnode via UDP connect and getsockname. It sends no datagram in this check. It uses this address for Lighthouse `--listen-address`, leaving HTTP APIs on loopback. If IPv4 is unavailable at startup it waits for a route. Two consecutive samples showing the same new address trigger a Lighthouse restart with the existing database. A single missing or changed sample leaves the running clients alone.
+
+### 0.3.0 · Peer discovery and recovery
 
 On restart, up to 16 public peers learned on this device supplement the default bootnodes. The client must verify new proofs. With one recent provider, the node can request neighbors once a minute and independently check a standby peer every 30 seconds using the public WPLS account. It skips these extra checks while two recent providers are connected. No peer addresses from our mainnet test are bundled.
 
@@ -47,7 +55,7 @@ python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.
 
 The option does not control the screen or detect its lock state. It fails on an unsuccessful sample, a skipped slot, a detected server uptime reset, a sample longer than its interval, or a gap exceeding the interval by over three seconds. On Linux the sampling device can also report its own suspend time via CLOCK_BOOTTIME. When sampling over SSH, the computer's clock measures the intervals and phone or tunnel failures appear as failed reads. Active SSH traffic may affect power behaviour. Repeat under ordinary use with local monitoring. A pass cannot rule out interruptions between probes.
 
-See the [Homedroid service](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/ServerService.kt#L217-L237), [background permission check](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/SettingsActivity.kt#L304-L306), [Android Doze](https://developer.android.com/training/monitoring-device-state/doze-standby) and [Low Power Standby](https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled%28%29).
+See the [Homedroid service](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/ServerService.kt#L217-L237), [background permission check](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/app/src/main/java/dev/homedroid/SettingsActivity.kt#L304-L306), [Android Doze](https://developer.android.com/training/monitoring-device-state/doze-standby) and [Low Power Standby](https://developer.android.com/reference/android/os/PowerManager#isLowPowerStandbyEnabled%28%29).
 
 ## Balance verification and recovery
 

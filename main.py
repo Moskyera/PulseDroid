@@ -19,11 +19,11 @@ import zipfile
 
 from homedroid_open import open_button
 
-VERSION = "v0.3.0-beta"
+VERSION = "v0.3.1-beta"
 URL = f"https://github.com/Moskyera/PulseDroid/releases/download/{VERSION}/PulseDroid-ARM64.zip"
-SIZE = 87216398
-SHA256 = "497a355b93691696ecd2026879671ae27e8b9905337aedb885cf05c90483693a"
-MANIFEST = "458c7c2c397810ede9672435f65dfa996bfd01aa4a3291e808ad55dfe221d9b9"
+SIZE = 87217129
+SHA256 = "7b9da5566507c7a2b0d6bdbe4f3002d475970262f4b11ff7b0d6893f0ddef971"
+MANIFEST = "3b8315740dd5320762953936185bde4b3a820ab9e6acda8dc5a8454ab3d16ba8"
 CHUNK = 1024 * 1024
 MAX_EXPANDED = 512 * CHUNK
 

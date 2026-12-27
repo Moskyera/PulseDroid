@@ -1,7 +1,7 @@
-PulseDroid 0.3.0 beta · Homedroid ARM64
+PulseDroid 0.3.1 beta · Homedroid ARM64
 
-Community repository and source for v0.3.0-beta
-https://github.com/Moskyera/PulseDroid/tree/v0.3.0-beta
+Community repository and source for v0.3.1-beta
+https://github.com/Moskyera/PulseDroid/tree/v0.3.1-beta
 
 Built from Dev Juyoung's PulseChain Lite RPC v0.9.12 (Apache-2.0)
 https://gitlab.com/DevJuyoung/pulsechain-lite-rpc/-/tree/53fae7a302a043c1be6568d473bbd5489f98a83b
