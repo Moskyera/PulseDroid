@@ -1,0 +1,581 @@
+<!doctype html>
+<!-- Modified by PulseDroid. Mobile dashboard replacing the original PulseChain Lite RPC page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090e18">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>PulseChain Lite RPC</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#090e18; --card:#101825; --line:#253145; --text:#f4f7ff; --sub:#a7b6cd;
+  --blue:#79dafa; --ok:#64e3bb; --bad:#ff8f99; --wait:#ffd178;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  font:15px/1.5 system-ui,Roboto,Arial,sans-serif;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,p,ul {margin:0}
+body {color:var(--text); background:var(--bg); font-variant-numeric:tabular-nums}
+a {color:var(--blue); text-underline-offset:.2em}
+button,summary,select {cursor:pointer}
+button,input,select {font:inherit; color:inherit; background:none; border:none; min-width:0}
+button {display:flex; align-items:center; justify-content:center; gap:7px; padding:0 12px; min-height:42px; border-radius:10px; font-size:14px; font-weight:650}
+button:disabled {opacity:.55; cursor:default}
+button:enabled:hover,summary:hover {filter:brightness(1.17)}
+:focus-visible {outline:3px solid var(--blue); outline-offset:3px}
+svg {display:block}
+.wrap {max-width:1060px; padding:0 16px 38px; margin:auto}
+.row {display:flex; align-items:center; justify-content:space-between; gap:10px}
+header {padding:20px 0}
+.brand {gap:9px; font-size:21px; font-weight:720; letter-spacing:-.7px}
+.brand b {color:#b4c6e8; font-weight:500}
+.actions {gap:7px}
+.actions button,select {color:#ccd7e8; border:1px solid var(--line); background:var(--card); min-width:42px; padding:0 10px}
+select {height:42px; border-radius:10px; font-size:14px; padding-right:4px; font-weight:550}
+#state,.hint,summary,h2,small,dt,footer {overflow-wrap:anywhere}
+main {display:grid; gap:14px}
+section {background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; min-width:0}
+.hero {position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(117deg,#131e30 0%,#11192e 49%,#1e1939 100%); border-color:#303b55; padding:0}
+.heroIntro {position:relative; padding:20px; overflow:hidden; isolation:isolate}
+.art {position:absolute; z-index:-1; right:-8%; top:0; width:88%; height:100%; opacity:.53; pointer-events:none; mask-image:linear-gradient(90deg,transparent 0%,#000 85%)}
+.network {display:flex; gap:9px; align-items:center; color:#c6d3ec; font-size:13px; font-weight:600; flex-wrap:wrap}
+.network span {border-left:1px solid #53627a; padding-left:9px; color:var(--blue); font-family:var(--mono)}
+h1 {display:flex; align-items:center; gap:14px; margin:14px 0 7px; line-height:1.15; font-size:clamp(23px,7vw,39px); font-weight:650; letter-spacing:-.04em}
+.dot {width:11px; height:11px; background:var(--signal,var(--blue)); box-shadow:0 0 0 5px color-mix(in srgb,var(--signal,var(--blue)) 15%,transparent); border-radius:50%; flex:none; margin-left:5px}
+.hint,small,footer,th,td,#message {font-size:13px; color:var(--sub)}
+.heroIntro .hint {color:#bfcee6; max-width:32em}
+.metrics {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; background:#0d1626aa; padding:18px 20px; border-top:1px solid #ffffff14}
+.metric {display:grid; align-content:start; gap:3px}
+.metric strong {font-size:clamp(18px,5.3vw,26px); line-height:1.27; font-weight:620; letter-spacing:-.04em; overflow-wrap:anywhere}
+.metric small {font-size:12px}
+h2 {font-size:16px; font-weight:640; letter-spacing:-.02em}
+.url {border:1px solid #31425a; border-radius:12px; padding:5px 5px 5px 10px; background:#0a1220; margin:15px 0 10px; gap:3px}
+.url input {font:clamp(12px,3.2vw,13px) var(--mono); width:100%; padding:0}
+#broadcast {font-weight:550; margin-top:10px}
+#copy {color:#052033; background:var(--blue); font-weight:700; font-size:13px}
+#message {margin-bottom:10px; color:var(--blue)}
+.wallet p,.wallet details {margin-top:12px}
+summary {font-size:14px; color:#cfdef4; padding:10px 0}
+details {border-top:1px solid var(--line)}
+details p {margin:0 0 6px!important}
+.wallet .row.hint {justify-content:flex-start; flex-wrap:wrap; gap:6px 12px}
+.wallet b {font-weight:550; color:var(--text)}
+.wallet a {margin-left:auto}
+#checks {list-style:none; padding:0; margin-top:10px}
+#checks li {display:flex; align-items:flex-start; gap:11px; padding:9px 0; font-size:14px; overflow-wrap:anywhere}
+#checks li:last-child {padding-bottom:0}
+#checks small {display:block; margin-top:2px; font-size:12.5px}
+#continuity {margin-top:14px; padding-top:11px; border-top:1px solid var(--line); font-size:12.5px}
+#continuity:empty {display:none}
+.icon {width:22px; height:22px; border:1px solid; border-radius:50%; flex:none; display:grid; place-items:center; font:bold 13px/1 system-ui}
+.ok {color:var(--ok)}
+.fail {color:var(--bad)}
+.pending {color:var(--wait)}
+.meter {margin:16px 0}
+.meter .row {font-size:13px; flex-wrap:wrap; gap:5px}
+.meter output {color:#cedcf3; font:12px var(--mono)}
+.track {height:6px; border-radius:6px; background:#263248; overflow:hidden; margin-top:9px}
+.track i {display:block; width:0; height:100%; background:linear-gradient(90deg,#6fe0ea,#9594ff); border-radius:6px}
+.data {display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:13px; margin:18px 0 0; border-top:1px solid var(--line); padding-top:14px}
+dt {color:var(--sub)}
+dd {margin:0; text-align:right; overflow-wrap:anywhere}
+table {width:100%; border-collapse:collapse; text-align:right; margin-top:9px}
+th,td {padding:8px 0 8px 5px; font-size:12.5px; font-weight:450}
+th:first-child,td:first-child {text-align:left; padding-left:0}
+td {border-top:1px solid var(--line); color:#d5e0f5; font-family:var(--mono)}
+td:first-child {color:var(--blue)}
+.notice {margin:16px 4px; max-width:76ch; font-size:13px; line-height:1.6; color:var(--sub)}
+footer {flex-wrap:wrap; border-top:1px solid var(--line); padding:16px 4px; gap:16px!important}
+footer a {color:var(--sub); margin-left:12px}
+@media(max-width:385px) {
+  .wrap {padding-inline:10px}
+  section,.metrics,.heroIntro {padding:14px}
+  .hero {padding:0}
+  #copy {padding:0 11px}
+  #copy span {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  .hint,small,th,td {font-size:12px}
+  .brand {font-size:19px}
+  select {padding:0 2px 0 5px; font-size:13px}
+  .brand {gap:5px}
+  .actions {gap:5px}
+}
+@media(min-width:710px) {
+  .wrap {padding-inline:24px}
+  header {padding:28px 0}
+  main {grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+  .hero {grid-column:1/-1}
+  .health {grid-area:2/1/3/2}
+  .wallet {grid-area:2/2/3/3}
+  .heroIntro {padding:27px}
+  .art {right:-2%; width:65%; opacity:1}
+  section {padding:22px}
+  .metrics {grid-template-columns:repeat(4,minmax(0,1fr)); padding:20px 0; gap:0}
+  .metric {padding:0 20px}
+  .metric + .metric {border-left:1px solid #ffffff1a}
+  .metric strong {font-size:clamp(20px,2.7vw,27px)}
+  #copy {padding-inline:10px}
+  .url input {font-size:clamp(12.5px,1.52vw,15px)}
+}
+@media(min-width:850px) {.metric {padding:0 27px} section {padding:25px} .hero {padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="row">
+    <div class="row brand">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <defs><linearGradient id="tone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff70c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#49dfff"/></linearGradient></defs>
+        <path d="M4 13Q4 10 7 8.5L17 3Q20 1.5 23 3L33 8.5Q36 10 36 13V27Q36 30 33 31.5L23 37Q20 38.5 17 37L7 31.5Q4 30 4 27Z" fill="none" stroke="url(#tone)" stroke-width="3"/>
+        <path d="M2 21H11L15 12 21 29 25 17 28 21H38" fill="none" stroke="#e0eaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Pulse<b>Droid</b></span>
+    </div>
+    <div class="row actions">
+      <select id="lang" aria-label="Language">
+        <option value="el" lang="el">Ελληνικά</option>
+        <option value="en" lang="en" selected>English</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="de" lang="de">Deutsch</option>
+      </select>
+      <button id="refresh" type="button" aria-label="Refresh">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 1 0-2.7 7.3M21 4v7h-7"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="heroIntro">
+        <svg class="art" viewBox="0 0 580 180" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="aura" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#6689ff"/><stop offset=".34" stop-color="#50efff"/>
+              <stop offset=".63" stop-color="#9d71ff"/><stop offset=".85" stop-color="#f679d2"/><stop offset="1" stop-color="#8f9bff"/>
+            </linearGradient>
+            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".8" fill="#bfceff" opacity=".19"/></pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dots)"/>
+          <g id="waves" stroke="url(#aura)" stroke-width="1.1" fill="none"></g>
+        </svg>
+        <div class="network"><b data-i="network">PulseChain Mainnet</b><span id="source">RPC</span><span id="profile" hidden></span></div>
+        <h1 role="status"><i class="dot"></i><span id="state">…</span></h1>
+        <p id="subtitle" class="hint"></p>
+        <noscript>Χρειάζεται JavaScript για να εμφανιστούν οι μετρήσεις. JavaScript is required to show node status. Activez JavaScript pour afficher l’état du nœud. Aktivieren Sie JavaScript, um den Knotenstatus zu sehen.</noscript>
+      </div>
+      <div class="metrics">
+        <div class="metric"><small data-i="block"></small><strong id="head">—</strong><small id="lag"></small></div>
+        <div class="metric"><small data-i="eth"></small><strong id="peers">—</strong><small id="snap"></small><small id="accountReplies"></small></div>
+        <div class="metric"><small data-i="calls"></small><strong id="requests">—</strong><small id="response"></small></div>
+        <div class="metric"><small data-i="verified"></small><strong id="proofs">—</strong><small id="failed"></small></div>
+      </div>
+    </section>
+    <section class="wallet">
+      <div class="row"><h2 data-i="wallet"></h2><small>JSON-RPC</small></div>
+      <div class="row url">
+        <input id="url" aria-label="RPC URL" readonly>
+        <button id="copy" type="button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg>
+          <span data-i="copy"></span>
+        </button>
+      </div>
+      <div id="message" aria-live="polite"></div>
+      <div class="row hint"><span><span data-i="chain"></span> <b>369</b></span><b>PLS</b><a href="https://scan.pulsechain.com" rel="noopener noreferrer" target="_blank" data-i="scan"></a></div>
+      <p class="hint" id="broadcast"></p>
+      <p class="hint" id="local"></p>
+      <details><summary data-i="home"></summary><p class="hint" data-i="tunnel"></p></details>
+    </section>
+    <section class="health">
+      <div class="row"><h2 data-i="health"></h2><small id="passed">—</small></div>
+      <ul id="checks"></ul>
+      <p class="hint" id="continuity"></p>
+    </section>
+    <section>
+      <div class="row"><h2 data-i="storage"></h2><small id="uptime">—</small></div>
+      <div class="meter">
+        <div class="row"><span data-i="cache"></span><output id="cache">—</output></div>
+        <div class="track"><i id="cacheBar"></i></div>
+      </div>
+      <div class="meter">
+        <div class="row"><span data-i="disk"></span><output id="disk">—</output></div>
+        <div class="track"><i id="diskBar"></i></div>
+      </div>
+      <dl class="data">
+        <dt data-i="goMemory"></dt><dd id="goMemory">—</dd>
+        <dt data-i="consensusSize"></dt><dd id="consensusSize">—</dd>
+        <dt data-i="executionSize"></dt><dd id="executionSize">—</dd>
+        <dt data-i="hit"></dt><dd id="ratio">—</dd>
+        <dt data-i="final"></dt><dd id="final">—</dd>
+      </dl>
+    </section>
+    <section>
+      <div class="row"><h2 data-i="recent"></h2><small id="gas">—</small></div>
+      <table>
+        <thead><tr><th data-i="blockCol"></th><th data-i="age"></th><th>Tx</th><th data-i="used"></th></tr></thead>
+        <tbody id="blocks"></tbody>
+      </table>
+    </section>
+  </main>
+  <p class="notice" data-i="safety"></p>
+  <footer class="row">
+    <span id="version">PulseChain Lite RPC</span>
+    <span><a href="/api/status">/api/status</a><a href="/ready">/ready</a></span>
+  </footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const set = (id, value) => { if ($(id).textContent !== value) $(id).textContent = value; };
+  // Decorative linework only. Numerical metrics always come from the local node.
+  for (let i=0; i<29; i++) {
+    const wave = document.createElementNS('http://www.w3.org/2000/svg','path');
+    wave.setAttribute('d',`M-8 ${54+i*3} C122 ${218-i*4},170 ${-58+i*5},263 ${82+i*1.1} S385 ${-75+i*5},457 ${53+i*2.7} S562 ${164-i*6},600 ${74-i}`);
+    wave.setAttribute('opacity', String(.24 + .63*Math.pow(Math.sin(i/9),2)));
+    $('waves').append(wave);
+  }
+  // Each message follows the language order below.
+  const languages = ['el','en','fr','de'];
+  const labels = {
+    refresh: ["Ανανέωση","Refresh","Actualiser","Aktualisieren"],
+    block: ["Τελευταίο block","Latest block","Dernier bloc","Letzter Block"],
+    eth: ["Κόμβοι εκτέλεσης","Execution peers","Pairs d’exécution","Ausführungspeers"],
+    calls: ["Αιτήματα RPC","RPC requests","Requêtes RPC","RPC-Anfragen"],
+    verified: ["Έγκυρες αποδείξεις","Verified proofs","Preuves vérifiées","Geprüfte Nachweise"],
+    wallet: ["Ρυθμίσεις πορτοφολιού","Wallet settings","Paramètres du portefeuille","Wallet-Einstellungen"],
+    copy: ["Αντιγραφή","Copy","Copier","Kopieren"],
+    scan: ["Εξερευνητής ↗","Explorer ↗","Explorateur ↗","Explorer ↗"],
+    local: ["Χρησιμοποίησε το URL στις ρυθμίσεις PulseChain, αν το πορτοφόλι σου δέχεται τοπικό HTTP.","Use this URL in your wallet’s PulseChain settings if it supports local HTTP.","Si votre portefeuille accepte le HTTP local, saisissez cette URL dans ses paramètres PulseChain.","Wenn Ihre Wallet lokales HTTP unterstützt, verwenden Sie diese URL in den PulseChain-Einstellungen."],
+    unsafe: ["Άνοιξε τον πίνακα από την τοπική διεύθυνση του RPC ή μέσω SSH για να αντιγράψεις το URL.","Open the dashboard through the local RPC address or SSH tunnel to copy a wallet URL.","Pour copier l’URL, ouvrez le tableau de bord via l’adresse locale du RPC ou le tunnel SSH.","Öffnen Sie die Übersicht über die lokale RPC-Adresse oder den SSH-Tunnel, um die URL zu kopieren."],
+    readonly: ["Μόνο ανάγνωση","Read-only mode","Lecture seule","Nur Lesezugriff"],
+    broadcast: ["Επιτρέπεται η μετάδοση υπογεγραμμένων συναλλαγών","Broadcast of signed transactions enabled","Diffusion des transactions signées activée","Versand signierter Transaktionen aktiviert"],
+    home: ["Σύνδεση από άλλη συσκευή","Connect from another device","Connexion depuis un autre appareil","Anderes Gerät verbinden"],
+    tunnel: ["Αν το SSH υποστηρίζει προώθηση θυρών, σύνδεσε το 127.0.0.1:8545 της άλλης συσκευής με το 127.0.0.2:8545 του κινητού. Άνοιξε εκεί το http://127.0.0.1:8545 και κράτησε το SSH συνδεδεμένο. Μην εκθέτεις το RPC στο διαδίκτυο.","If SSH forwarding is supported, connect 127.0.0.1:8545 on the second device to 127.0.0.2:8545 on the phone. Open http://127.0.0.1:8545 on the second device and keep SSH connected. Keep RPC off the public internet.","Si le serveur SSH autorise le transfert de port, redirigez 127.0.0.1:8545 sur le deuxième appareil vers 127.0.0.2:8545 sur le téléphone. Sur le deuxième appareil, ouvrez http://127.0.0.1:8545 et maintenez la connexion SSH. Gardez le RPC inaccessible depuis Internet.","Falls der SSH-Server Portweiterleitung erlaubt, leiten Sie 127.0.0.1:8545 auf dem zweiten Gerät an 127.0.0.2:8545 auf dem Smartphone weiter. Öffnen Sie auf dem zweiten Gerät http://127.0.0.1:8545 und lassen Sie die SSH-Verbindung bestehen. Geben Sie den RPC-Port nicht im Internet frei."],
+    health: ["Έλεγχοι λειτουργίας","Node checks","Contrôles du nœud","Knotenprüfung"],
+    storage: ["Πόροι κόμβου","Node resources","Ressources du nœud","Knotenressourcen"],
+    cache: ["Cache στον δίσκο","State cache on disk","Cache d’état sur disque","Statuscache auf Datenträger"],
+    goMemory: ["Μνήμη Go εκτέλεσης","Execution Go memory","Mémoire Go du client d’exécution","Go-Speicher des Ausführungsclients"],
+    disk: ["Σύνολο δεδομένων","Total node data","Total des données","Daten insgesamt"],
+    consensusSize: ["Δεδομένα συναίνεσης","Consensus data","Données de consensus","Konsensdaten"],
+    executionSize: ["Δεδομένα εκτέλεσης","Execution data","Données d’exécution","Ausführungsdaten"],
+    hit: ["Επιτυχίες cache","Cache hit rate","Taux de succès du cache","Cache-Trefferquote"],
+    final: ["Οριστικοποιημένο block","Finalized block","Bloc finalisé","Finalisierter Block"],
+    recent: ["Πρόσφατα blocks","Recent blocks","Blocs récents","Letzte Blöcke"],
+    age: ["Ηλικία","Age","Âge","Alter"],
+    used: ["Χρήση gas","Gas used","Gaz utilisé","Gasverbrauch"],
+    safety: ["Πειραματικό λογισμικό. Το Lite RPC βασίζεται σε checkpoint και δεν επανεκτελεί κάθε block. Κράτησε τα ιδιωτικά κλειδιά και τη φράση ανάκτησης στο πορτοφόλι σου.","Experimental software. Lite RPC relies on a checkpoint and skips full block re-execution. Keep private keys and your recovery phrase in your wallet.","Logiciel expérimental. Lite RPC s’appuie sur un point de contrôle et ne réexécute pas chaque bloc. Conservez vos clés privées et votre phrase de récupération dans votre portefeuille.","Experimentelle Software. Lite RPC nutzt einen Kontrollpunkt und führt nicht jeden Block erneut aus. Bewahren Sie Ihre privaten Schlüssel und die Wiederherstellungsphrase in Ihrer Wallet auf."],
+    loading: ["Σύνδεση…","Connecting…","Connexion…","Verbindungsaufbau…"],
+    ready: ["Το RPC είναι έτοιμο","RPC ready","RPC prêt","RPC bereit"],
+    starting: ["Εκκίνηση","Starting up","Démarrage","Wird gestartet"],
+    syncing: ["Συγχρονισμός","Syncing","Synchronisation","Synchronisierung"],
+    degraded: ["Χρειάζεται έλεγχος","Needs attention","Vérification requise","Prüfung erforderlich"],
+    offline: ["Χωρίς σύνδεση","Disconnected","Hors ligne","Keine Verbindung"],
+    mismatch: ["Άγνωστο δίκτυο","Network mismatch","Réseau incorrect","Falsches Netzwerk"],
+    loadingHint: ["Ανάκτηση κατάστασης από τον κόμβο.","Reading local node status.","Lecture de l’état du nœud local.","Status des lokalen Knotens wird abgerufen."],
+    offlineHint: ["Ο πίνακας δοκιμάζει ξανά αυτόματα κάθε 10 δευτερόλεπτα. Αν το πρόβλημα επιμένει, έλεγξε το Homedroid και τη σύνδεση SSH, αν τη χρησιμοποιείς.","The dashboard retries automatically every 10 seconds. If the node stays offline, check Homedroid and your SSH tunnel if you use one.","Le tableau de bord réessaie automatiquement toutes les 10 secondes. Si le nœud reste hors ligne, vérifiez Homedroid et votre tunnel SSH, le cas échéant.","Die Übersicht versucht alle 10 Sekunden, die Verbindung wiederherzustellen. Bleibt der Knoten offline, prüfen Sie Homedroid und gegebenenfalls den SSH-Tunnel."],
+    stateOnly: ["Ο κόμβος ακολουθεί την αλυσίδα και δοκιμάζει ξανά την ανάγνωση στα επόμενα blocks. Περίμενε να ολοκληρωθεί η επαλήθευση πριν χρησιμοποιήσεις το RPC.","The node is following the chain and retries state reads as new blocks arrive. Wait for verification before using the RPC.","Le nœud suit la chaîne et réessaie de lire l’état à l’arrivée de nouveaux blocs. Attendez la fin de la vérification avant d’utiliser le RPC.","Der Knoten folgt der Blockchain und versucht bei neuen Blöcken erneut, den Zustand abzurufen. Warten Sie auf die Bestätigung, bevor Sie den RPC nutzen."],
+    lastState: ["Τελευταία επιτυχής επαλήθευση","Last successful state check","Dernière vérification d’état réussie","Letzte erfolgreiche Zustandsprüfung"],
+    lastContact: ["Τελευταία επικοινωνία με τον κόμβο","Last contact with the node","Dernier contact avec le nœud","Letzter Kontakt zum Knoten"],
+    mismatchHint: ["Το Chain ID διαφέρει από το 369 του PulseChain. Έλεγξε τον κόμβο πριν συνδεθείς.","The chain ID differs from PulseChain’s 369. Check the node before connecting.","L’identifiant de chaîne diffère de celui de PulseChain (369). Vérifiez le nœud avant de vous connecter.","Die Chain-ID weicht von der PulseChain-ID 369 ab. Prüfen Sie den Knoten, bevor Sie eine Verbindung herstellen."],
+    startingHint: ["Αναμονή για τον κόμβο συναίνεσης και το πρώτο block.","Waiting for consensus and the first block.","En attente du client de consensus et du premier bloc.","Warten auf den Konsensclient und den ersten Block."],
+    syncingHint: ["Η σύνδεση με το δίκτυο και οι έλεγχοι είναι σε εξέλιξη.","Connecting to peers and checking chain state.","Connexion aux pairs et vérification de l’état de la chaîne.","Verbindungen zu Peers werden aufgebaut und der Zustand der Blockchain wird geprüft."],
+    degradedHint: ["Δες ποιος έλεγχος απέτυχε πριν χρησιμοποιήσεις το RPC.","Review the failed checks before using this RPC.","Consultez les contrôles en échec avant d’utiliser ce RPC.","Sehen Sie sich die fehlgeschlagenen Prüfungen an, bevor Sie diesen RPC nutzen."],
+    readyHint: ["Ο κόμβος αντλεί δεδομένα από peers και ελέγχει τις αποδείξεις κατάστασης.","Fetching data from peers and verifying state proofs.","Le nœud récupère les données auprès des pairs et vérifie les preuves d’état.","Der Knoten ruft Daten von Peers ab und prüft die Zustandsnachweise."],
+    upstreamHint: ["Το RPC χρησιμοποιεί εξωτερικό πάροχο. Οι απαντήσεις του δεν επαληθεύονται τοπικά.","External RPC responses are trusted without local verification.","Les réponses des fournisseurs RPC externes sont acceptées sans vérification locale.","Antworten externer RPC-Anbieter werden ohne lokale Prüfung übernommen."],
+    noBlocks: ["Αναμονή για blocks","Waiting for blocks","En attente de blocs","Warten auf Blöcke"],
+    none: ["Δεν υπάρχουν μετρήσεις","No data available","Aucune donnée disponible","Keine Daten verfügbar"],
+    lag: ["Διαφορά σε blocks","Block gap","Écart en blocs","Blockabstand"],
+    avg: ["Μέσος χρόνος","Average","Moyenne","Mittelwert"],
+    rejected: ["Απορρίψεις","Rejected","Rejets","Abgelehnt"],
+    consensus: ["Συναίνεση","Consensus sync","Synchronisation du consensus","Konsensabgleich"],
+    head: ["Παρακολούθηση δικτύου","Chain head","Dernier bloc de la chaîne","Aktueller Block"],
+    peers: ["Σύνδεση με peers","Peer connectivity","Connexion aux pairs","Peer-Verbindungen"],
+    state: ["Επαλήθευση κατάστασης","State verification","Vérification de l’état","Zustandsprüfung"],
+    upstream: ["Έλεγχος παρόχου RPC","Upstream RPC check","Contrôle du fournisseur RPC","Prüfung des RPC-Anbieters"],
+    ok: ["Επιτυχία","Passed","Réussi","Bestanden"],
+    pending: ["Σε εξέλιξη","Pending","En cours","Läuft"],
+    fail: ["Αποτυχία","Failed","Échec","Fehlgeschlagen"],
+    copied: ["Το URL αντιγράφηκε.","URL copied.","URL copiée.","URL kopiert."],
+    select: ["Επίλεξε «Αντιγραφή» για το επιλεγμένο URL.","Copy the selected URL manually.","Copiez manuellement l’URL sélectionnée.","Kopieren Sie die markierte URL manuell."],
+    language: ["Γλώσσα","Language","Langue","Sprache"],
+    url: ["Διεύθυνση RPC","RPC URL","URL du RPC","RPC-URL"],
+    chain: ["Chain ID","Chain ID","ID de chaîne","Chain-ID"],
+    network: ["Κύριο δίκτυο PulseChain","PulseChain Mainnet","Réseau principal PulseChain","PulseChain-Hauptnetz"],
+    blockCol: ["Block","Block","Bloc","Block"],
+    profileEco: ["Οικονομία","Eco","Éco","Sparmodus"],
+    profileHome: ["Σπίτι","Home","Maison","Heimbetrieb"],
+    hybrid: ["Υβριδικό","Hybrid","Hybride","Hybrid"],
+    external: ["Πάροχος","External","Externe","Extern"],
+    up: ["Λειτουργία","Uptime","Activité","Laufzeit"],
+    peerCount: ["Κόμβοι","Peers","Pairs","Peers"],
+    days: ["ημ.","d","j","Tg."],
+    hours: ["ώρ.","h","h","Std."],
+    minutes: ["λεπ.","min","min","Min."],
+    seconds: ["δ.","s","s","Sek."],
+    beaconInit: ["Εκκίνηση από checkpoint","Starting from a checkpoint","Démarrage à partir d’un point de contrôle","Start ab Kontrollpunkt"],
+    beaconLost: ["Ο κόμβος συναίνεσης δεν απαντά","Consensus client unreachable","Client de consensus inaccessible","Konsensclient nicht erreichbar"],
+    beaconHalt: ["Ο συγχρονισμός σταμάτησε","Sync stalled","Synchronisation bloquée","Synchronisierung angehalten"],
+    slotsLag: ["Διαφορά σε slots","Slot gap","Écart en créneaux","Slot-Abstand"],
+    slot: ["Slot","Slot","Créneau","Slot"],
+    firstBlock: ["Αναμονή για το πρώτο block","Waiting for the first block","En attente du premier bloc","Warten auf den ersten Block"],
+    noHead: ["Δεν έρχονται νέα blocks","No new blocks","Aucun nouveau bloc","Keine neuen Blöcke"],
+    noPeers: ["Κανένας peer δεν παρέχει δεδομένα κατάστασης","No peers serving state","Aucun pair ne fournit de données d’état","Keine Peers mit Zustandsdaten"],
+    findingPeers: ["Αναζήτηση peers","Finding peers","Recherche de pairs","Peers werden gesucht"],
+    provedPeers: ["Peers με έγκυρη απόδειξη","Peers with valid proofs","Pairs avec preuve valide","Peers mit gültigem Nachweis"],
+    replyRatio: ["Απαντήσεις / αιτήματα υπολοίπου","Balance replies / attempts","Réponses / demandes de solde","Saldoantworten / Anfragen"],
+    seekingProof: ["Αναζήτηση peer για επαλήθευση υπολοίπου","Looking for a peer to verify the balance","Recherche d’un pair pour vérifier le solde","Peer zur Prüfung des Kontostands wird gesucht"],
+    firstRead: ["Πρώτη ανάγνωση σε εξέλιξη","First read in progress","Première lecture en cours","Erster Lesevorgang läuft"],
+    retry: ["Νέα προσπάθεια ανάγνωσης","Retrying read","Nouvelle tentative de lecture","Erneuter Leseversuch"],
+    readFail: ["Η ανάγνωση απέτυχε","Read failed","Échec de la lecture","Lesefehler"],
+    refreshRead: ["Αναμονή για ανάγνωση στο τελευταίο block","Waiting for a read at the latest block","En attente d’une lecture du dernier bloc","Warten auf das Lesen des neuesten Blocks"],
+  };
+  const supported = tag => String(tag || '').toLowerCase().split(/[-_]/)[0];
+  const browser = (navigator.languages || [navigator.language]).map(supported).find(code=>languages.includes(code));
+  let language = browser || 'en';
+  try {
+    const saved = localStorage.getItem('pulse.lang');
+    if (languages.includes(saved)) language=saved;
+  } catch {}
+  const t = key => labels[key][languages.indexOf(language)];
+  const locale = () => ({el:'el-GR',en:'en-US',fr:'fr-FR',de:'de-DE'})[language];
+  const num = (n,dec=0) => Number.isFinite(n) ? n.toLocaleString(locale(), {maximumFractionDigits:dec}) : '—';
+  function bytes(n) {
+    if (!Number.isFinite(n)) return '—';
+    const units = language==='fr' ? ['o','Kio','Mio','Gio','Tio'] : ['B','KiB','MiB','GiB','TiB'];
+    let i = 0;
+    while (n>=1024 && i<4) {n/=1024; i++;}
+    return num(n, n<10 ? 2 : 1)+' '+units[i];
+  }
+  function duration(n) {
+    if (!Number.isFinite(n)) return '—';
+    n = Math.max(0,Math.floor(n));
+    const part = (v,unit)=>num(Math.floor(v))+'\u00a0'+t(unit);
+    if (n<60) return part(n,'seconds');
+    if (n<3600) return part(n/60,'minutes')+' '+part(n%60,'seconds');
+    if (n<86400) return part(n/3600,'hours')+' '+part(n%3600/60,'minutes');
+    return part(n/86400,'days')+' '+part(n%86400/3600,'hours');
+  }
+  function bar(id, used, limit) {
+    set(id, limit ? bytes(used)+' / '+bytes(limit) : '—');
+    const ratio = limit ? Math.max(0,Math.min(1,used/limit)) : 0;
+    $(id+'Bar').style.width = 100*ratio+'%';
+    $(id+'Bar').style.background = id==='disk' && ratio>.9 ? 'var(--bad)' : '';
+  }
+  function append(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    parent.append(el);
+    return el;
+  }
+  // Derive messages from the structured snapshot so English log strings
+  // (which can also include peer-supplied text) never enter the interface.
+  function detailFor(key, state, s) {
+    const c=s.consensus || {}, h=s.head, p=s.stateProbe || {};
+    const ok=state==='ok', failed=state==='fail';
+    if (key==='consensus') {
+      if (ok) return t('slot')+' '+num(c.headSlot)+' · '+t('peerCount')+' '+num(c.peers);
+      if (!c.reachable) return failed ? [t('beaconLost'),c.downSec ? duration(c.downSec) : ''].filter(Boolean).join(' · ') : t('beaconInit');
+      return (failed ? t('beaconHalt')+' · ' : '') + t('slotsLag')+' '+num(c.syncDistance)+' · '+t('slot')+' '+num(c.headSlot);
+    }
+    if (key==='head') {
+      const progress=h ? '#'+num(h.number)+' · '+duration(h.ageSec) : t('firstBlock');
+      return failed ? t('noHead')+' · '+progress : progress;
+    }
+    if (key==='peers') {
+      const counts='ETH '+num(s.p2p?.eth)+' · SNAP '+num(s.p2p?.snap);
+      return ok ? counts : t(failed?'noPeers':'findingPeers')+' · '+counts;
+    }
+    if (key==='state' || key==='upstream') {
+      const at='#'+num(p.block);
+      if (ok) return at+' · '+num(p.latencyMs,1)+' ms';
+      if (s.proofPeers===0 && s.p2p?.snap>0) return t('seekingProof');
+      if (!p.at) return t(failed?'readFail':'firstRead');
+      return t(failed ? 'readFail' : p.ok ? 'refreshRead' : 'retry')+' · '+at;
+    }
+    return t(state);
+  }
+  function checks(s) {
+    const list = $('checks');
+    list.replaceChildren();
+    const rows = s.checks || [];
+    set('passed',rows.length ? rows.filter(c=>c.ok).length+' / '+rows.length : '—');
+    if (!rows.length) append(list,'li',t('none'),'hint');
+    for (const check of rows) {
+      const state = check.ok ? 'ok' : check.state==='fail' ? 'fail' : 'pending';
+      const row = append(list,'li','');
+      const icon = append(row,'span',({ok:'✓',pending:'…',fail:'!'})[state],'icon '+state);
+      icon.setAttribute('aria-label',t(state));
+      const key = check.id==='state' && s.source==='upstream' ? 'upstream' : check.id;
+      const title = ['head','peers','state','consensus','upstream'].includes(key) ? t(key) : t('health');
+      const text = append(row,'div',title);
+      append(text,'small',detailFor(key,state,s));
+    }
+  }
+  function blocks(s) {
+    const table = $('blocks');
+    table.replaceChildren();
+    const recent = (s.recentBlocks || []).slice(0,5);
+    if (!recent.length) append(append(table,'tr',''),'td',t(s.chainId ? 'noBlocks' : 'none')).colSpan=4;
+    for (const b of recent) {
+      const row = append(table,'tr','');
+      append(row,'td',num(b.number));
+      append(row,'td',duration(b.ageSec));
+      append(row,'td',b.txs<0 ? '—' : num(b.txs));
+      append(row,'td',b.gasLimit ? num(100*b.gasUsed/b.gasLimit)+'%' : '—');
+    }
+  }
+  const loopback = ['127.0.0.2','127.0.0.1','localhost'].includes(location.hostname) && ['http:','https:'].includes(location.protocol);
+  $('url').value = loopback ? location.origin : '';
+  $('url').parentElement.hidden = !loopback;
+  let snapshot = null, phase = 'loading', lastContact = 0;
+  function localTime(ms) {
+    const when = new Date(ms);
+    if (!Number.isFinite(when.getTime()) || !(ms>0)) return '';
+    const clock = when.toLocaleTimeString(locale(), {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    return when.toDateString()===new Date().toDateString() ? clock : when.toLocaleDateString(locale())+' '+clock;
+  }
+  function continuity(s) {
+    const stateOnly = s.source==='p2p' && !s.ready && !!s.head &&
+      ['head','peers','consensus'].every(id=>s.checks.some(c=>c.id===id && c.ok)) &&
+      s.checks.some(c=>c.id==='state' && !c.ok);
+    const note = stateOnly ? 'stateOnly' : phase==='ready' && s.source!=='p2p' ? 'upstreamHint' : phase+'Hint';
+    set('subtitle', t(note));
+    const waiting = s.source==='p2p' && s.checks.some(c=>c.id==='state' && !c.ok);
+    const when = waiting ? localTime(s.stateProbe?.lastOk*1000) : phase==='offline' ? localTime(lastContact) : '';
+    set('continuity', when ? t(waiting?'lastState':'lastContact')+' · '+when : '');
+  }
+  function render() {
+    const s = snapshot || {};
+    const mode = s.source==='p2p' ? 'P2P' : s.source==='upstream' ? t('external') : s.source==='hybrid' ? t('hybrid') : 'RPC';
+    set('source',mode);
+    set('state',t(phase));
+    $('state').parentElement.style.setProperty('--signal', phase==='ready' ? 'var(--ok)' : ['starting','syncing','loading'].includes(phase) ? 'var(--wait)' : 'var(--bad)');
+    continuity(s);
+    if (phase!=='ready') set('message','');
+    $('copy').disabled = !loopback || phase!=='ready';
+    set('local', t(loopback ? 'local' : 'unsafe'));
+    const profile = ['home','eco'].includes(s.profile) ? s.profile : '';
+    $('profile').hidden=!profile;
+    set('profile', profile ? t(profile==='eco' ? 'profileEco' : 'profileHome') : '');
+    set('broadcast', typeof s.broadcastEnabled==='boolean' ? t(s.broadcastEnabled?'broadcast':'readonly') : '');
+    $('broadcast').className=s.broadcastEnabled ? 'hint pending' : 'hint';
+    set('head',s.head ? num(s.head.number) : '—');
+    set('lag',s.head ? t('lag')+' '+num(s.networkHead-s.head.number) : '');
+    set('peers',num(s.p2p?.eth));
+    set('snap',s.p2p ? 'SNAP '+num(s.p2p.snap)+(s.proofPeers==null ? '' : ' · '+t('provedPeers')+' '+num(s.proofPeers)) : '');
+    const diag=s.peerDiagnostics;
+    set('accountReplies',diag ? t('replyRatio')+' '+num(diag.accountReplies)+' / '+num(diag.accountAttempts) : '');
+    set('requests',num(s.rpc?.requests));
+    set('response',s.rpc?.requests ? t('avg')+' '+num(s.rpc.avgLatencyMs,1)+' ms' : '');
+    set('proofs',num(s.verified?.proofs));
+    set('failed',s.verified ? t('rejected')+' '+num(s.verified.proofsFailed) : '');
+    set('uptime',t('up')+' '+duration(s.uptimeSec));
+    bar('cache',s.cache?.bytes,s.cache?.cap);
+    bar('disk',s.disk?.total,s.disk?.limit);
+    set('goMemory',bytes(s.goMemoryBytes));
+    set('consensusSize',bytes(s.disk?.consensus));
+    set('executionSize',bytes(s.disk?.execution));
+    set('ratio',s.verified ? num(s.verified.cacheHitRatio*100,1)+'%' : '—');
+    set('final',s.finalized ? num(s.finalized) : '—');
+    set('gas',s.gas?.gasPriceGwei ? num(s.gas.gasPriceGwei,2)+' gwei' : '—');
+    set('version','PulseChain Lite RPC'+(s.version ? ' v'+s.version : ''));
+    checks(s);
+    blocks(s);
+  }
+  function translate() {
+    document.documentElement.lang = language;
+    $('lang').value = language;
+    $('lang').setAttribute('aria-label',t('language'));
+    $('url').setAttribute('aria-label',t('url'));
+    $('refresh').setAttribute('aria-label',t('refresh'));
+    document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i);});
+    set('message','');
+    render();
+  }
+  $('lang').onchange = () => {
+    if (!languages.includes($('lang').value)) return;
+    language = $('lang').value;
+    try { localStorage.setItem('pulse.lang', language); } catch {}
+    translate();
+  };
+  let dismiss;
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('url').value);
+      set('message',t('copied'));
+    } catch {
+      $('url').focus(); $('url').select();
+      set('message',t('select'));
+    }
+    clearTimeout(dismiss);
+    dismiss=setTimeout(()=>set('message',''),4000);
+  };
+  let timer, pending;
+  function suspend() {
+    clearTimeout(timer);
+    pending?.abort();
+    pending=null;
+    snapshot=null;
+    phase='loading';
+    render();
+  }
+  async function poll() {
+    clearTimeout(timer);
+    if (document.hidden || pending) return;
+    // A mobile browser can suspend timers without a visibility change.
+    // Hide an old "Ready" state before checking the node after wake-up.
+    const started = Date.now();
+    if (snapshot && Math.abs(started-lastContact)>15000) {
+      snapshot=null;
+      phase='loading';
+      render();
+    }
+    const controller = new AbortController();
+    pending=controller;
+    $('refresh').disabled=true;
+    const timeout=setTimeout(()=>controller.abort(),6000);
+    try {
+      const res = await fetch('/api/status',{cache:'no-store',credentials:'omit',mode:'same-origin',redirect:'error',signal:controller.signal});
+      if (!res.ok) throw Error();
+      const s = await res.json();
+      if (pending!==controller || document.hidden) return;
+      if (controller.signal.aborted || Math.abs(Date.now()-started)>6000) throw Error();
+      if (s.chainId!==369) {
+        phase='mismatch';
+        snapshot=null;
+        lastContact=0;
+      } else {
+        if (!Array.isArray(s.checks) || !['starting','syncing','degraded','ready'].includes(s.state) || (s.state==='ready')!==s.ready) throw Error();
+        phase=s.state;
+        snapshot=s;
+        lastContact=Date.now();
+      }
+      render();
+    } catch {
+      if (pending!==controller || document.hidden) return;
+      snapshot=null;
+      phase='offline';
+      render();
+    } finally {
+      clearTimeout(timeout);
+      if (pending===controller) {
+        pending=null;
+        $('refresh').disabled=false;
+        if (!document.hidden) timer=setTimeout(poll,phase==='offline' ? 10000 : 5000);
+      }
+    }
+  }
+  $('refresh').onclick=poll;
+  document.addEventListener('visibilitychange',()=>document.hidden ? suspend() : poll());
+  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pageshow',event=>{if (event.persisted) poll();});
+  translate();
+  poll();
+})();
+</script>
+</body>
+</html>

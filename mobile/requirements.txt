@@ -1,0 +1,1 @@
+# Homedroid Python runtime detection. No pip dependencies.

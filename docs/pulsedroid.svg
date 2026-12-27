@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 48 48" role="img" aria-label="PulseDroid">
+  <defs>
+    <linearGradient id="tone" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#ff70c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#49dfff"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" fill="#101b2c" rx="12"/>
+  <g transform="translate(4 4)" fill="none">
+    <path d="M4 13Q4 10 7 8.5L17 3Q20 1.5 23 3L33 8.5Q36 10 36 13V27Q36 30 33 31.5L23 37Q20 38.5 17 37L7 31.5Q4 30 4 27Z" stroke="url(#tone)" stroke-width="3"/>
+    <path d="M2 21H11L15 12 21 29 25 17 28 21H38" stroke="#e0eaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

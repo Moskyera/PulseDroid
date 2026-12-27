@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#090e18">
+<title>PulseDroid · PulseChain on your phone</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090e18;--card:#111b2b;--line:#28374e;--txt:#f4f7ff;--sub:#bbcae0;--accent:#79dafa;--mint:#75e4c4;--gold:#ffda8b;font:16px/1.58 system-ui,Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);margin:0;overflow-wrap:anywhere}
+main,header{width:min(860px,92%);margin:auto}
+header,.brand,nav,.snippet,footer{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:750;font-size:1.35rem;letter-spacing:-.03em;gap:9px}
+.brand b{color:var(--accent)}
+nav{gap:4px;flex-wrap:wrap}
+nav a,.copy{font:600 .85rem/1.2 system-ui,sans-serif;padding:12px 11px;background:transparent;color:var(--sub);border:0;border-radius:8px;cursor:pointer;text-decoration:none}
+nav a:hover,.copy:hover{background:#1d3043}
+nav a[href="#en"]{color:var(--accent);background:#193149}
+article{display:none}
+article[lang=en]{display:block}
+.locator:target ~ main article[lang=en]{display:none}
+.locator:target ~ header a[href="#en"]{background:transparent;color:var(--sub)}
+#el:target ~ main article[lang=el]{display:block}
+#el:target ~ header a[href="#el"]{color:var(--accent);background:#193149}
+#en:target ~ main article[lang=en]{display:block}
+#en:target ~ header a[href="#en"]{color:var(--accent);background:#193149}
+#fr:target ~ main article[lang=fr]{display:block}
+#fr:target ~ header a[href="#fr"]{color:var(--accent);background:#193149}
+#de:target ~ main article[lang=de]{display:block}
+#de:target ~ header a[href="#de"]{color:var(--accent);background:#193149}
+.locator{position:absolute;top:0;width:0;height:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.kicker{color:var(--mint);letter-spacing:.11em;font-size:.77rem;font-weight:700;margin:34px 0 8px}
+h1{font-size:clamp(2rem,4.7vw,2.85rem);line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(1.25rem,3vw,1.55rem);line-height:1.25;letter-spacing:-.018em;display:flex;align-items:baseline;gap:13px;margin:0 0 12px}
+h2 span{color:var(--accent);font:500 1rem ui-monospace,Consolas,monospace}
+summary{cursor:pointer;color:var(--accent);margin-top:20px}
+h3{font-size:1.03rem;margin:21px 0 7px}
+p{color:var(--sub);margin-top:11px}
+.intro{max-width:76ch;font-size:1.06rem}
+strong,b{color:var(--txt)}
+.warning{border-left:3px solid var(--gold);padding:10px 17px;background:#28221f;color:#f6dfbd;border-radius:0 9px 9px 0;font-size:.94rem;margin-top:22px}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+.path{color:var(--txt);font-weight:620;font-size:.97rem}
+.path i{font-style:normal;color:var(--accent);margin:0 5px}
+table{width:100%;border:1px solid var(--line);border-radius:11px;border-spacing:0;background:var(--card);margin-top:16px;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 16px}
+th{color:var(--sub);font-weight:500}
+tr+tr>*{border-top:1px solid var(--line)}
+thead th{color:var(--mint);font-weight:700}
+thead th:first-child{width:48%}
+thead th{border-bottom:1px solid var(--line)}
+.settings th{width:48%}
+code,kbd,.snippet{font: .92em/1.55 ui-monospace,'Cascadia Mono',Consolas,monospace}
+code,kbd{color:#d5eaff}
+.snippet{margin-top:12px;gap:8px;border:1px solid var(--line);background:var(--card);padding:12px 15px;border-radius:10px;justify-content:space-between;flex-wrap:wrap}
+.snippet code{font-size:1em;white-space:pre-wrap;word-break:normal;flex:1 1 270px;min-width:0}
+.copy{color:var(--accent);background:#173049;padding:10px 12px;margin-left:auto}
+.copy[hidden]{display:none}
+.link{font:bold .96rem/1.5 ui-monospace,Consolas,monospace;display:inline-block;margin-top:12px;width:fit-content}
+footer{flex-wrap:wrap;font-size:.87rem;gap:9px 20px;margin:23px 0 40px}
+@media(max-width:600px){
+  :root{font-size:15px}header{justify-content:center;gap:16px;padding:17px 0 12px}
+  nav{justify-content:space-between;width:100%;gap:0}nav a{padding:11px 6px;font-size:.82rem}
+  .kicker{margin-top:22px;font-size:.72rem}section{padding:23px 0}
+  th,td{font-size:.92em;padding:8px}.snippet{padding:11px}.snippet code{flex-basis:190px}
+  thead th:first-child{width:40%}h2{gap:8px}
+}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--card:#fff;--line:#bbb;--txt:#111;--sub:#222;--mint:#085444;--accent:#105176;font-size:10pt}
+  main,header{width:100%}header{padding:0 0 8px}.kicker{margin-top:12px}nav,.copy{display:none}
+  .warning,code,kbd{color:#222;background:white}h1{font-size:20pt}h2{font-size:14pt}
+  h2,h3{break-after:avoid}p,table,.snippet{break-inside:avoid}
+  section{padding:13px 0}th,td{padding:4px 8px}footer{margin:12px 0}
+}
+</style>
+</head>
+<body>
+<span class="locator" id="el" aria-hidden="true"></span><span class="locator" id="en" aria-hidden="true"></span><span class="locator" id="fr" aria-hidden="true"></span><span class="locator" id="de" aria-hidden="true"></span><header><div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <defs><linearGradient id="tone" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff70c9"/><stop offset=".48" stop-color="#a98aff"/><stop offset="1" stop-color="#49dfff"/></linearGradient></defs>
+        <path d="M4 13Q4 10 7 8.5L17 3Q20 1.5 23 3L33 8.5Q36 10 36 13V27Q36 30 33 31.5L23 37Q20 38.5 17 37L7 31.5Q4 30 4 27Z" fill="none" stroke="url(#tone)" stroke-width="3"/>
+        <path d="M2 21H11L15 12 21 29 25 17 28 21H38" fill="none" stroke="#e0eaff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span>Pulse<b>Droid</b></span></div><nav aria-label="Γλώσσα · Language · Langue · Sprache"><a href="#el" lang="el">Ελληνικά</a><a href="#en" lang="en">English</a><a href="#fr" lang="fr">Français</a><a href="#de" lang="de">Deutsch</a></nav></header>
+<main>
+<article lang="el">
+<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; BETA</div>
+<h1>Το PulseChain στο κινητό σου</h1>
+<p class="intro">Εγκατάστησε το <a href="https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1">Homedroid 2.1.1</a> για Android ARM64. Το PulseDroid τρέχει χωρίς root. Επίλεξε From Git για αυτόματη εγκατάσταση.</p>
+<p class="warning">Η έκδοση beta δεν έχει δοκιμαστεί σε συσκευή Android ούτε έχει περάσει ανεξάρτητο έλεγχο ασφαλείας. Ξεκίνα μόνο με ανάγνωση. Μη δώσεις ποτέ φράση ανάκτησης ή ιδιωτικό κλειδί πορτοφολιού.</p>
+<p>Το PulseDroid λειτουργεί χωρίς πορτοφόλι, συνδρομή ή πληρωμή για το RPC. Η αυτόματη αναζήτηση δεν απαιτεί δικό σου πλήρη κόμβο. Η συσκευή χρησιμοποιεί μπαταρία, χώρο και δεδομένα.</p>
+<section>
+<h2><span>01</span> Επίλεξε προφίλ</h2>
+<p>Για την πρώτη δοκιμή προτείνουμε 6 GB RAM ή περισσότερα, σταθερό Wi-Fi και άδεια λειτουργίας του Homedroid στο παρασκήνιο. Οι εκτιμήσεις ελεύθερου χώρου δεν έχουν μετρηθεί σε κινητό.</p>
+<table>
+<thead><tr><th></th><th scope="col">Eco</th><th scope="col">Home</th></tr></thead>
+<tbody>
+<tr><th scope="row">Προτεινόμενος ελεύθερος χώρος</th><td>8+ GB</td><td>10+ GB</td></tr>
+<tr><th scope="row">Προσωρινή μνήμη</th><td>256 MiB</td><td>512 MiB</td></tr>
+<tr><th scope="row">Peers εκτέλεσης + συναίνεσης</th><td>16 + 16</td><td>32 + 32</td></tr>
+<tr><th scope="row">Όριο δεδομένων κόμβου</th><td>4 GiB</td><td>6 GiB</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2><span>02</span> Ρύθμισε το Homedroid</h2>
+<p>Στον πίνακα του Homedroid επίλεξε <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> From Git</span>.</p>
+<p><b>Name</b> <code>pulsedroid</code> · <b>Port</b> <code>8545</code> · <b>Repository URL</b></p>
+<div class="snippet"><code>https://github.com/Moskyera/PulseDroid</code><button type="button" class="copy" data-done="Αντιγράφηκε" hidden>Αντιγραφή</button></div>
+<p>Πάτησε <b>Create</b> με τις υπόλοιπες ρυθμίσεις όπως είναι. Το PulseDroid κατεβάζει και ελέγχει το πακέτο μία φορά. Ξεκινά στο Eco με την αποστολή συναλλαγών απενεργοποιημένη.</p>
+<details><summary>Εναλλακτικά, εγκατάσταση με ZIP</summary>
+<p>Στον πίνακα του Homedroid επίλεξε <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> Upload an archive</span>.</p>
+<table class="settings"><tbody>
+<tr><th scope="row" lang="en">Name</th><td><code>pulsedroid</code></td></tr>
+<tr><th scope="row" lang="en">Port</th><td><code>8545</code></td></tr>
+<tr><th scope="row" lang="en">Runtime</th><td>Python</td></tr>
+<tr><th scope="row" lang="en">Build command</th><td>Κενό</td></tr>
+<tr><th scope="row" lang="en">Start command</th><td>Κενό</td></tr>
+</tbody></table>
+<p>Το Homedroid εντοπίζει το <code>main.py</code>. Εναλλακτικά, στο <b>Start command</b> βάλε <code>exec python3 main.py</code>.</p>
+<p>Στο <b>Environment variables</b> βάλε τις δύο γραμμές. Για το προφίλ Home άλλαξε την πρώτη σε <code>PD_PROFILE=home</code>.</p>
+<div class="snippet"><code>PD_PROFILE=eco
+PD_BROADCAST=0</code><button type="button" class="copy" data-done="Αντιγράφηκε" hidden>Αντιγραφή</button></div>
+<p>Άφησε απενεργοποιημένα το <b>Replicated</b> και το load balancing. Πάτησε <b>Create</b> και μετά <b>Upload the project</b>. Ανέβασε το <code>PulseDroid-ARM64.zip</code> όπως είναι και έλεγξε τα logs.</p>
+</details>
+<h3>Με κλειδωμένη οθόνη</h3>
+<p>Στο Homedroid πήγαινε στο <b>Settings → Phone &amp; permissions → Background running → Allow</b>. Αποδέξου το αίτημα του Android και έλεγξε ότι γράφει <b>Allowed</b>. Κράτησε τον server ενεργό. Η ρύθμιση ισχύει και στα δύο προφίλ και μπορεί να αυξήσει την κατανάλωση μπαταρίας.</p>
+<p>Για δοκιμή με ενεργό Wi-Fi περίμενε να είναι έτοιμο το RPC. Από άλλον υπολογιστή με το τούνελ SSH του βήματος 04 ανοιχτό, τρέξε από τον πηγαίο κώδικα <code>python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.jsonl</code>. Μετά την πρώτη επιτυχία κλείδωσε το κινητό για μία ώρα. Έλεγξε για κενά και επανεκκινήσεις. Οι περιορισμοί του Android ή του δικτύου μπορούν να διακόψουν τη σύνδεση.</p>
+</section>
+<section>
+<h2><span>03</span> Έλεγξε τον συγχρονισμό</h2>
+<p>Αν περάσουν οι τρεις πρώτοι έλεγχοι αλλά εκκρεμεί η επαλήθευση, άφησε τον κόμβο να αναζητήσει peers που παρέχουν αποδείξεις. Ένα πρόσφατο block από μόνο του δεν εγγυάται σωστή ανάγνωση υπολοίπου. Περίμενε και τους τέσσερις ελέγχους.</p>
+<p>Το PulseDroid ξαναδοκιμάζει αυτόματα. Αν μια διεργασία σταματήσει, την επανεκκινεί ξεχωριστά. Μετά από σύντομη διακοπή προσπαθεί να χρησιμοποιήσει την πρόσφατη βάση συναίνεσης. Όταν η βάση φτάσει το όριό της, ο νέος συγχρονισμός μπορεί να προκαλέσει προσωρινή διακοπή. Αν το Android κλείσει εντελώς το Homedroid, άνοιξέ το ξανά.</p>
+<p>Άνοιξε τον πίνακα στο ίδιο κινητό. Χρησιμοποίησε την τοπική διεύθυνση παρακάτω, ποτέ τη διεύθυνση LAN.</p>
+<a class="link" href="http://127.0.0.2:8545/dashboard" target="_blank" rel="noopener noreferrer">http://127.0.0.2:8545/dashboard</a>
+<p>Περίμενε να γίνουν πράσινοι και οι τέσσερις έλεγχοι για τη συναίνεση, το τελευταίο block, τους peers και την επαλήθευση δεδομένων. Το <a href="http://127.0.0.2:8545/ready" target="_blank" rel="noopener noreferrer">/ready</a> πρέπει να επιστρέφει <code>HTTP 200</code>.</p>
+<p>Το SNAP δείχνει πόσοι peers διαπραγματεύτηκαν το πρωτόκολλο. Ο δεύτερος αριθμός δείχνει πόσοι συνδεδεμένοι peers έδωσαν έγκυρη απόδειξη τα τελευταία δύο λεπτά. Αν γράφει μηδέν, περίμενε. Η απουσία απόδειξης δεν σημαίνει μηδενικό υπόλοιπο.</p>
+<h3>Επαλήθευση για HEX και PulseX</h3>
+<p>Στον φάκελο εγκατάστασης εκτέλεσε (<b>From Git</b> <code>python3 mobile/wallet_check.py</code> · <b>ZIP</b> <code>python3 wallet_check.py</code>). Για υπολογιστή με ενεργό SSH τρέξε <code>python3 mobile/wallet_check.py --ssh</code> από τον πηγαίο κώδικα. Έλεγξε ότι περνούν οι δοκιμές υπολοίπου, HEX και PulseX V2 πριν επιλέξεις το RPC στο πορτοφόλι. Στις δοκιμές mainnet οι αναγνώσεις πέτυχαν αφού βρέθηκε κατάλληλος peer. Η αρχική αναμονή μπορεί να διαρκέσει αρκετά λεπτά.</p>
+</section>
+<section>
+<h2><span>04</span> Σύνδεσε το πορτοφόλι σου</h2>
+<p>Εφόσον το πορτοφόλι δέχεται τοπική διεύθυνση HTTP, ρύθμισε το RPC στο δίκτυο PulseChain και μετά σύνδεσε το πορτοφόλι στην εφαρμογή. Μόνο αν χρειάζεται για επέκταση browser, βάλε στο <code>PD_WALLET_ORIGINS</code> το ακριβές origin της επέκτασης που έλεγξες. Μην προσθέσεις διευθύνσεις ιστοτόπων. Η ανάγνωση είναι δωρεάν. Οι συναλλαγές χρειάζονται υπογραφή στο πορτοφόλι, PLS για gas και ενδέχεται να έχουν χρεώσεις εφαρμογής.</p>
+<p>Και τα δύο προφίλ υποστηρίζουν τις ίδιες συνδέσεις. Αν το πορτοφόλι επιτρέπει τοπικές διευθύνσεις HTTP, πρόσθεσε το PulseChain με <b>Chain ID 369</b> και σύμβολο <b>PLS</b>.</p>
+<h3>RPC στο ίδιο κινητό</h3>
+<div class="snippet"><code>http://127.0.0.2:8545</code><button type="button" class="copy" data-done="Αντιγράφηκε" hidden>Αντιγραφή</button></div>
+<h3>RPC στον υπολογιστή μέσω SSH</h3>
+<p>Για δεύτερη συσκευή χρησιμοποίησε μόνο δικό σου SSH. Ενεργοποίησε το <b>SSH &amp; SFTP</b> στο Homedroid. Στο <b>Settings → SSH public keys</b> πρόσθεσε μόνο το δημόσιο κλειδί SSH του υπολογιστή σου. <strong>Δίνει πλήρη πρόσβαση διαχειριστή στο Homedroid</strong>, μαζί με πρόσβαση στο RPC.</p>
+<p>Στον υπολογιστή αντικατάστησε το <code>PHONE_IP</code> με την τοπική IP του κινητού. Έλεγξε το αποτύπωμα του κλειδιού SSH του κινητού πριν αποδεχτείς τη σύνδεση. Άφησε το τερματικό ανοιχτό.</p>
+<div class="snippet"><code>ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHONE_IP</code><button type="button" class="copy" data-done="Αντιγράφηκε" hidden>Αντιγραφή</button></div>
+<p>Όταν ανοίξει η σήραγγα, βάλε στο πορτοφόλι του υπολογιστή αυτή τη διεύθυνση RPC.</p>
+<div class="snippet"><code>http://127.0.0.1:8545</code><button type="button" class="copy" data-done="Αντιγράφηκε" hidden>Αντιγραφή</button></div>
+<p class="warning">Κράτησε το RPC τοπικό. Μην ανοίξεις θύρες στο LAN ή στο διαδίκτυο για το RPC. Μην ενεργοποιήσεις προώθηση θυρών στον δρομολογητή. Άλλες εφαρμογές στο ίδιο κινητό μπορεί να έχουν πρόσβαση στο RPC.</p>
+</section>
+<section>
+<h2><span>05</span> Όρια και ασφάλεια</h2>
+<p>Ο κόμβος αντλεί δεδομένα από peers και διατηρεί περιορισμένο ιστορικό. Σε νέα εκκίνηση εμπιστεύεται το <code>checkpoint.pulsechain.com</code>. Το Lighthouse παρακολουθεί τη συναίνεση χωρίς να εκτελεί ξανά κάθε block. Δεν υπάρχει εφεδρικό δημόσιο RPC.</p>
+<p>Η προεπιλογή <code>PD_BROADCAST=0</code> επιτρέπει μόνο ανάγνωση. Μόνο αφού ελέγξεις τους κινδύνους, μπορείς να ορίσεις <code>PD_BROADCAST=1</code> και να κάνεις επανεκκίνηση. Μετά τον συγχρονισμό μεταδίδονται μόνο ήδη υπογεγραμμένες συναλλαγές με προστασία για το δίκτυο 369.</p>
+<h3>Αν κάτι δεν λειτουργεί</h3>
+<p>Αν η σελίδα δεν ανοίγει, έλεγξε τα logs, το ARM64 και αν η θύρα 8545 είναι ελεύθερη. Για <code>HTTP 503</code> έλεγξε Wi-Fi, αυτόματη ώρα και διαθέσιμο χώρο. Αν το Android σταματά τη διεργασία, δοκίμασε Eco και έλεγξε τους περιορισμούς μπαταρίας.</p>
+<p>Αν το αρχείο καταγραφής αναφέρει ότι λείπουν τα πιστοποιητικά, εκτέλεσε <code>apk add ca-certificates</code> στο τερματικό Alpine του Homedroid και δοκίμασε ξανά.</p>
+<p>Για επιστροφή στις προηγούμενες ρυθμίσεις, επίλεξε το παλιό RPC στο πορτοφόλι, κλείσε τη σήραγγα SSH με <kbd>Ctrl+C</kbd> και σταμάτησε το <b>pulsedroid</b> στο Homedroid. Τα δεδομένα μένουν στο <code>/root/.pulsedroid</code>.</p>
+</section>
+<footer><b>Πηγές</b><a href="https://github.com/sudiptacmd/homedroid" target="_blank" rel="noopener noreferrer">Homedroid</a><a href="https://gitlab.com/pulsechaincom/pulsechain-mainnet" target="_blank" rel="noopener noreferrer">PulseChain</a><a href="https://gitlab.com/DevJuyoung/pulsechain-lite-rpc" target="_blank" rel="noopener noreferrer">PulseChain Lite RPC</a><a href="https://gitlab.com/pulsechaincom/lighthouse-pulse/-/releases/v2.5.1" target="_blank" rel="noopener noreferrer">Lighthouse-Pulse</a></footer>
+</article><article lang="en">
+<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; BETA</div>
+<h1>PulseChain on your phone</h1>
+<p class="intro">Install <a href="https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1">Homedroid 2.1.1</a> for ARM64 Android. Choose From Git to install PulseDroid automatically. No root access is required.</p>
+<p class="warning">This beta has no Android device tests or independent security audit. Start in read-only mode. Never enter a recovery phrase or wallet private key.</p>
+<p>PulseDroid runs without a wallet, subscription or RPC charge. Automatic discovery needs no full node of your own. The device uses battery, storage and data.</p>
+<section>
+<h2><span>01</span> Choose a profile</h2>
+<p>For a first test, allow at least 6 GB RAM, stable Wi-Fi and permission for Homedroid to run in the background. Free-space estimates are untested on phones.</p>
+<table>
+<thead><tr><th></th><th scope="col">Eco</th><th scope="col">Home</th></tr></thead>
+<tbody>
+<tr><th scope="row">Suggested free space</th><td>8+ GB</td><td>10+ GB</td></tr>
+<tr><th scope="row">Cache</th><td>256 MiB</td><td>512 MiB</td></tr>
+<tr><th scope="row">Execution + consensus peers</th><td>16 + 16</td><td>32 + 32</td></tr>
+<tr><th scope="row">Node data limit</th><td>4 GiB</td><td>6 GiB</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2><span>02</span> Configure Homedroid</h2>
+<p>In the Homedroid dashboard, select <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> From Git</span>.</p>
+<p><b>Name</b> <code>pulsedroid</code> · <b>Port</b> <code>8545</code> · <b>Repository URL</b></p>
+<div class="snippet"><code>https://github.com/Moskyera/PulseDroid</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
+<p>Leave the remaining fields at their defaults and tap <b>Create</b>. PulseDroid downloads and verifies the package once. It starts in Eco with transaction broadcast off.</p>
+<details><summary>Optional manual ZIP installation</summary>
+<p>In the Homedroid dashboard, select <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> Upload an archive</span>.</p>
+<table class="settings"><tbody>
+<tr><th scope="row" lang="en">Name</th><td><code>pulsedroid</code></td></tr>
+<tr><th scope="row" lang="en">Port</th><td><code>8545</code></td></tr>
+<tr><th scope="row" lang="en">Runtime</th><td>Python</td></tr>
+<tr><th scope="row" lang="en">Build command</th><td>Leave blank</td></tr>
+<tr><th scope="row" lang="en">Start command</th><td>Leave blank</td></tr>
+</tbody></table>
+<p>Homedroid detects <code>main.py</code>. You can also set <b>Start command</b> to <code>exec python3 main.py</code>.</p>
+<p>Enter these two lines under <b>Environment variables</b>. For Home, change the first line to <code>PD_PROFILE=home</code>.</p>
+<div class="snippet"><code>PD_PROFILE=eco
+PD_BROADCAST=0</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
+<p>Keep <b>Replicated</b> and load balancing off. Choose <b>Create</b>, then <b>Upload the project</b>. Upload <code>PulseDroid-ARM64.zip</code> without unzipping it and check the logs.</p>
+</details>
+<h3>With the screen locked</h3>
+<p>In Homedroid choose <b>Settings → Phone &amp; permissions → Background running → Allow</b>. Accept the Android prompt and check for <b>Allowed</b>. Leave the server running. This setting covers both profiles and can increase battery use.</p>
+<p>Wait for readiness on Wi-Fi. On another computer with the SSH tunnel from step 04 open, run <code>python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.jsonl</code> from the source directory. Lock the phone for one hour after the first success. Check for gaps and restarts. Android and network restrictions can interrupt the connection.</p>
+</section>
+<section>
+<h2><span>03</span> Check sync</h2>
+<p>If the first three checks pass but the state check is pending, let the node look for peers that can serve proofs. A recent block alone cannot confirm a balance. Wait for all four checks.</p>
+<p>PulseDroid retries automatically and restarts a failed process independently. It tries to reuse recent consensus data after a short interruption. When the database reaches its budget, a checkpoint refresh may interrupt service briefly. If Android stops Homedroid itself, reopen it.</p>
+<p>Open the dashboard on the same phone. Use the loopback address below. Avoid the LAN address.</p>
+<a class="link" href="http://127.0.0.2:8545/dashboard" target="_blank" rel="noopener noreferrer">http://127.0.0.2:8545/dashboard</a>
+<p>Wait for four green checks covering consensus, the latest block, peers and a verified state read. The <a href="http://127.0.0.2:8545/ready" target="_blank" rel="noopener noreferrer">/ready</a> endpoint should return <code>HTTP 200</code>.</p>
+<p>SNAP counts peers that negotiated the protocol. The next number counts connected peers that provided a valid proof in the past two minutes. If it is zero, wait. A missing proof does not mean a zero balance.</p>
+<h3>Checking HEX and PulseX</h3>
+<p>In the deployment folder run (<b>From Git</b> <code>python3 mobile/wallet_check.py</code> · <b>ZIP</b> <code>python3 wallet_check.py</code>). On a computer with the SSH tunnel open run <code>python3 mobile/wallet_check.py --ssh</code> from the source bundle. Wait for the balance, HEX and PulseX V2 checks to pass before selecting the RPC in your wallet. Mainnet reads succeeded after a suitable peer connected. The initial wait can take several minutes.</p>
+</section>
+<section>
+<h2><span>04</span> Connect your wallet</h2>
+<p>If your wallet supports loopback HTTP, set this RPC for PulseChain and then connect the wallet to the app. If a browser extension requires it, set <code>PD_WALLET_ORIGINS</code> to the exact origin of the verified extension. Never add website addresses. Reading is free. Transactions require a signature in the wallet and PLS for gas. Application fees may apply.</p>
+<p>Both profiles support both connections. If your wallet allows local HTTP endpoints, add PulseChain with <b>Chain ID 369</b> and symbol <b>PLS</b>.</p>
+<h3>RPC on this phone</h3>
+<div class="snippet"><code>http://127.0.0.2:8545</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
+<h3>Desktop RPC over SSH</h3>
+<p>For a second device use only your own SSH tunnel. Enable <b>SSH &amp; SFTP</b> in Homedroid. Add only your computer’s public SSH key under <b>Settings → SSH public keys</b>. It grants <strong>full Homedroid administrator access</strong>, including RPC access.</p>
+<p>On your computer replace <code>PHONE_IP</code> with the phone’s local IP. Verify the phone’s SSH host key fingerprint before accepting. Keep the terminal open.</p>
+<div class="snippet"><code>ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHONE_IP</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
+<p>Once the tunnel is open, enter this RPC address in your desktop wallet.</p>
+<div class="snippet"><code>http://127.0.0.1:8545</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
+<p class="warning">Keep the RPC local. Never expose it to the LAN or internet, and leave router port forwarding off. Other apps on the same phone may also reach this RPC.</p>
+</section>
+<section>
+<h2><span>05</span> Limits and safety</h2>
+<p>The node fetches data from peers and stores limited history. A fresh start trusts <code>checkpoint.pulsechain.com</code>. Lighthouse follows consensus optimistically without re-executing every block. There is no public RPC fallback.</p>
+<p>The default <code>PD_BROADCAST=0</code> allows reads only. After reviewing the risks, you may set <code>PD_BROADCAST=1</code> and restart. Once synced, the node relays only transactions already signed with replay protection for chain 369.</p>
+<h3>Troubleshooting</h3>
+<p>If the page fails to load, check the logs, ARM64 support and port 8545 for conflicts. For <code>HTTP 503</code>, check Wi-Fi, automatic time and free storage. If Android stops the process, try Eco and check battery restrictions.</p>
+<p>If the logs report missing certificates, run <code>apk add ca-certificates</code> in Homedroid’s Alpine terminal and try again.</p>
+<p>To roll back, restore your previous wallet RPC, close the SSH tunnel with <kbd>Ctrl+C</kbd> and stop the <b>pulsedroid</b> deployment in Homedroid. Data remains in <code>/root/.pulsedroid</code>.</p>
+</section>
+<footer><b>Sources</b><a href="https://github.com/sudiptacmd/homedroid" target="_blank" rel="noopener noreferrer">Homedroid</a><a href="https://gitlab.com/pulsechaincom/pulsechain-mainnet" target="_blank" rel="noopener noreferrer">PulseChain</a><a href="https://gitlab.com/DevJuyoung/pulsechain-lite-rpc" target="_blank" rel="noopener noreferrer">PulseChain Lite RPC</a><a href="https://gitlab.com/pulsechaincom/lighthouse-pulse/-/releases/v2.5.1" target="_blank" rel="noopener noreferrer">Lighthouse-Pulse</a></footer>
+</article><article lang="fr">
+<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; BETA</div>
+<h1>PulseChain sur votre téléphone</h1>
+<p class="intro">Installez <a href="https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1">Homedroid 2.1.1</a> pour Android ARM64. Choisissez From Git pour installer PulseDroid automatiquement, sans accès root.</p>
+<p class="warning">Cette version bêta n’a été ni testée sur un appareil Android ni auditée par un tiers. Commencez en lecture seule. Ne saisissez jamais votre phrase de récupération ni la clé privée de votre portefeuille.</p>
+<p>PulseDroid fonctionne sans portefeuille, sans abonnement et sans frais de RPC. La recherche automatique ne nécessite pas de nœud complet personnel. Le téléphone utilise sa batterie, son stockage et des données réseau.</p>
+<section>
+<h2><span>01</span> Choisissez un profil</h2>
+<p>Pour le premier essai, prévoyez au moins 6 Go de RAM et une connexion Wi-Fi stable. Autorisez Homedroid à fonctionner en arrière-plan. Les estimations d’espace libre restent à vérifier sur téléphone.</p>
+<table>
+<thead><tr><th></th><th scope="col">Eco</th><th scope="col">Home</th></tr></thead>
+<tbody>
+<tr><th scope="row">Espace libre conseillé</th><td>8+ Go</td><td>10+ Go</td></tr>
+<tr><th scope="row">Cache</th><td>256 Mio</td><td>512 Mio</td></tr>
+<tr><th scope="row">Pairs d’exécution + consensus</th><td>16 + 16</td><td>32 + 32</td></tr>
+<tr><th scope="row">Limite de données du nœud</th><td>4 Gio</td><td>6 Gio</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2><span>02</span> Configurez Homedroid</h2>
+<p>Dans le tableau de bord Homedroid, choisissez <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> From Git</span>.</p>
+<p><b>Name</b> <code>pulsedroid</code> · <b>Port</b> <code>8545</code> · <b>Repository URL</b></p>
+<div class="snippet"><code>https://github.com/Moskyera/PulseDroid</code><button type="button" class="copy" data-done="Copié" hidden>Copier</button></div>
+<p>Conservez les autres valeurs par défaut et appuyez sur <b>Create</b>. PulseDroid télécharge et vérifie le paquet une seule fois. Il démarre en mode Eco, sans diffusion de transactions.</p>
+<details><summary>Autre méthode · installation manuelle par ZIP</summary>
+<p>Dans le tableau de bord Homedroid, choisissez <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> Upload an archive</span>.</p>
+<table class="settings"><tbody>
+<tr><th scope="row" lang="en">Name</th><td><code>pulsedroid</code></td></tr>
+<tr><th scope="row" lang="en">Port</th><td><code>8545</code></td></tr>
+<tr><th scope="row" lang="en">Runtime</th><td>Python</td></tr>
+<tr><th scope="row" lang="en">Build command</th><td>Laisser vide</td></tr>
+<tr><th scope="row" lang="en">Start command</th><td>Laisser vide</td></tr>
+</tbody></table>
+<p>Homedroid détecte <code>main.py</code>. Vous pouvez aussi saisir <code>exec python3 main.py</code> dans <b>Start command</b>.</p>
+<p>Saisissez ces deux lignes dans <b>Environment variables</b>. Pour Home, remplacez la première par <code>PD_PROFILE=home</code>.</p>
+<div class="snippet"><code>PD_PROFILE=eco
+PD_BROADCAST=0</code><button type="button" class="copy" data-done="Copié" hidden>Copier</button></div>
+<p>Laissez <b>Replicated</b> et la répartition de charge désactivés. Cliquez sur <b>Create</b>, puis <b>Upload the project</b>. Envoyez <code>PulseDroid-ARM64.zip</code> sans le décompresser et consultez les journaux.</p>
+</details>
+<h3>Écran verrouillé</h3>
+<p>Dans Homedroid, ouvrez <b>Settings → Phone &amp; permissions → Background running → Allow</b>. Acceptez la demande Android et vérifiez que <b>Allowed</b> apparaît. Laissez le serveur actif. Cette option couvre les deux profils et peut augmenter la consommation de la batterie.</p>
+<p>Attendez que le RPC soit prêt en Wi-Fi. Sur un autre ordinateur avec le tunnel SSH de l’étape 04 ouvert, exécutez <code>python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.jsonl</code> depuis le dossier des sources. Après la première réussite, verrouillez le téléphone pendant une heure. Vérifiez les interruptions et les redémarrages. Android ou le réseau peut interrompre la connexion.</p>
+</section>
+<section>
+<h2><span>03</span> Vérifiez la synchronisation</h2>
+<p>Si les trois premiers contrôles réussissent mais que la vérification de l’état reste en attente, laissez le nœud chercher des pairs capables de fournir des preuves. Un bloc récent ne suffit pas à confirmer un solde. Attendez la réussite des quatre contrôles.</p>
+<p>PulseDroid réessaie automatiquement et relance chaque processus défaillant séparément. Après une courte interruption, il tente de réutiliser les données de consensus récentes. Quand la base atteint sa limite, sa synchronisation peut interrompre brièvement le service. Si Android arrête Homedroid, rouvrez l’application.</p>
+<p>Ouvrez le tableau de bord sur le même téléphone avec l’adresse locale ci-dessous. Évitez l’adresse du réseau local.</p>
+<a class="link" href="http://127.0.0.2:8545/dashboard" target="_blank" rel="noopener noreferrer">http://127.0.0.2:8545/dashboard</a>
+<p>Attendez les quatre voyants verts pour le consensus, le dernier bloc, les pairs et la lecture vérifiée de l’état. Le point d’accès <a href="http://127.0.0.2:8545/ready" target="_blank" rel="noopener noreferrer">/ready</a> doit renvoyer <code>HTTP 200</code>.</p>
+<p>SNAP indique le nombre de pairs ayant négocié ce protocole. Le nombre suivant indique les pairs connectés ayant fourni une preuve valide au cours des deux dernières minutes. Si ce nombre est nul, attendez. Une preuve manquante ne signifie pas que le solde est nul.</p>
+<h3>Vérifier HEX et PulseX</h3>
+<p>Dans le dossier de déploiement, exécutez (<b>From Git</b> <code>python3 mobile/wallet_check.py</code> · <b>ZIP</b> <code>python3 wallet_check.py</code>). Sur ordinateur avec le tunnel SSH ouvert, exécutez <code>python3 mobile/wallet_check.py --ssh</code> depuis le dossier des sources. Attendez la validation du solde, de HEX et de PulseX V2 avant de sélectionner ce RPC dans votre portefeuille. Sur le réseau principal, les lectures ont réussi après la connexion à un pair compatible. La recherche initiale peut prendre plusieurs minutes.</p>
+</section>
+<section>
+<h2><span>04</span> Connectez votre portefeuille</h2>
+<p>Si votre portefeuille accepte les adresses HTTP locales, configurez le RPC pour PulseChain, puis connectez le portefeuille à l’application. Si votre extension l’exige, indiquez son origine exacte dans <code>PD_WALLET_ORIGINS</code> après vérification. N’ajoutez aucune adresse de site web. La lecture est gratuite. Toute transaction nécessite une signature dans le portefeuille et des PLS pour les frais de réseau. Des frais d’application peuvent s’ajouter.</p>
+<p>Les deux profils prennent en charge ces deux connexions. Si votre portefeuille accepte les adresses HTTP locales, ajoutez PulseChain avec l’identifiant de chaîne <b>369</b> et le symbole <b>PLS</b>.</p>
+<h3>RPC sur ce téléphone</h3>
+<div class="snippet"><code>http://127.0.0.2:8545</code><button type="button" class="copy" data-done="Copié" hidden>Copier</button></div>
+<h3>RPC sur ordinateur via SSH</h3>
+<p>Pour un autre appareil, utilisez uniquement votre propre tunnel SSH. Activez <b>SSH &amp; SFTP</b> dans Homedroid. Ajoutez uniquement la clé SSH publique de votre ordinateur dans <b>Settings → SSH public keys</b>. Elle confère <strong>tous les droits d’administration sur Homedroid</strong>, y compris l’accès au RPC.</p>
+<p>Sur l’ordinateur, remplacez <code>PHONE_IP</code> par l’IP locale du téléphone. Vérifiez l’empreinte de la clé d’hôte SSH du téléphone avant d’accepter. Gardez le terminal ouvert.</p>
+<div class="snippet"><code>ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHONE_IP</code><button type="button" class="copy" data-done="Copié" hidden>Copier</button></div>
+<p>Une fois le tunnel ouvert, utilisez cette adresse RPC dans le portefeuille de votre ordinateur.</p>
+<div class="snippet"><code>http://127.0.0.1:8545</code><button type="button" class="copy" data-done="Copié" hidden>Copier</button></div>
+<p class="warning">Gardez le RPC en local. Ne l’exposez jamais au réseau local ni à Internet. Ne configurez aucune redirection de port sur le routeur. D’autres applications du même téléphone peuvent accéder au RPC.</p>
+</section>
+<section>
+<h2><span>05</span> Limites et sécurité</h2>
+<p>Le nœud obtient ses données auprès des pairs et conserve un historique limité. Au démarrage à neuf, il fait confiance à <code>checkpoint.pulsechain.com</code>. Lighthouse suit le consensus en mode optimiste sans réexécuter chaque bloc. Aucun RPC public ne prend le relais.</p>
+<p>Par défaut, <code>PD_BROADCAST=0</code> limite l’accès à la lecture. Après examen des risques, vous pouvez définir <code>PD_BROADCAST=1</code> et redémarrer. Une fois synchronisé, le nœud relaie uniquement les transactions déjà signées avec protection contre le rejeu pour la chaîne 369.</p>
+<h3>En cas de problème</h3>
+<p>Si la page ne s’ouvre pas, vérifiez les journaux, la prise en charge ARM64 et la disponibilité du port 8545. Pour <code>HTTP 503</code>, vérifiez le Wi-Fi, l’heure automatique et l’espace libre. Si Android arrête le processus, essayez Eco et vérifiez les restrictions de batterie.</p>
+<p>Si les journaux signalent des certificats manquants, lancez <code>apk add ca-certificates</code> dans le terminal Alpine de Homedroid et réessayez.</p>
+<p>Pour revenir en arrière, rétablissez l’ancien RPC du portefeuille, fermez le tunnel SSH avec <kbd>Ctrl+C</kbd> et arrêtez le déploiement <b>pulsedroid</b> dans Homedroid. Les données restent dans <code>/root/.pulsedroid</code>.</p>
+</section>
+<footer><b>Sources</b><a href="https://github.com/sudiptacmd/homedroid" target="_blank" rel="noopener noreferrer">Homedroid</a><a href="https://gitlab.com/pulsechaincom/pulsechain-mainnet" target="_blank" rel="noopener noreferrer">PulseChain</a><a href="https://gitlab.com/DevJuyoung/pulsechain-lite-rpc" target="_blank" rel="noopener noreferrer">PulseChain Lite RPC</a><a href="https://gitlab.com/pulsechaincom/lighthouse-pulse/-/releases/v2.5.1" target="_blank" rel="noopener noreferrer">Lighthouse-Pulse</a></footer>
+</article><article lang="de">
+<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; BETA</div>
+<h1>PulseChain auf deinem Smartphone</h1>
+<p class="intro">Installiere <a href="https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1">Homedroid 2.1.1</a> für Android ARM64. Wähle From Git, um PulseDroid automatisch zu installieren. Du brauchst keinen Root-Zugriff.</p>
+<p class="warning">Diese Beta wurde noch auf keinem Android-Gerät getestet. Eine unabhängige Sicherheitsprüfung steht aus. Beginne mit Lesezugriff. Gib niemals eine Wiederherstellungsphrase oder einen privaten Wallet-Schlüssel ein.</p>
+<p>PulseDroid läuft ohne Wallet, Abonnement oder RPC-Gebühren. Die automatische Suche benötigt keinen eigenen vollständigen Knoten. Der Betrieb verbraucht Akku, Speicherplatz und Datenvolumen.</p>
+<section>
+<h2><span>01</span> Profil auswählen</h2>
+<p>Für den ersten Test empfehlen wir mindestens 6 GB RAM und stabiles WLAN. Erlaube Homedroid den Betrieb im Hintergrund. Die Angaben zum freien Speicher sind Schätzungen ohne Gerätetest.</p>
+<table>
+<thead><tr><th></th><th scope="col">Eco</th><th scope="col">Home</th></tr></thead>
+<tbody>
+<tr><th scope="row">Empfohlener freier Speicher</th><td>8+ GB</td><td>10+ GB</td></tr>
+<tr><th scope="row">Cache</th><td>256 MiB</td><td>512 MiB</td></tr>
+<tr><th scope="row">Peers für Ausführung + Konsens</th><td>16 + 16</td><td>32 + 32</td></tr>
+<tr><th scope="row">Datenlimit des Knotens</th><td>4 GiB</td><td>6 GiB</td></tr>
+</tbody></table>
+</section>
+<section>
+<h2><span>02</span> Homedroid einrichten</h2>
+<p>Öffne im Homedroid-Dashboard <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> From Git</span>.</p>
+<p><b>Name</b> <code>pulsedroid</code> · <b>Port</b> <code>8545</code> · <b>Repository URL</b></p>
+<div class="snippet"><code>https://github.com/Moskyera/PulseDroid</code><button type="button" class="copy" data-done="Kopiert" hidden>Kopieren</button></div>
+<p>Behalte die übrigen Voreinstellungen bei und tippe auf <b>Create</b>. PulseDroid lädt das Paket einmal herunter und prüft es. Es startet im Eco-Modus mit deaktivierter Transaktionsübertragung.</p>
+<details><summary>Alternative · ZIP manuell installieren</summary>
+<p>Öffne im Homedroid-Dashboard <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> Upload an archive</span>.</p>
+<table class="settings"><tbody>
+<tr><th scope="row" lang="en">Name</th><td><code>pulsedroid</code></td></tr>
+<tr><th scope="row" lang="en">Port</th><td><code>8545</code></td></tr>
+<tr><th scope="row" lang="en">Runtime</th><td>Python</td></tr>
+<tr><th scope="row" lang="en">Build command</th><td>Leer lassen</td></tr>
+<tr><th scope="row" lang="en">Start command</th><td>Leer lassen</td></tr>
+</tbody></table>
+<p>Homedroid erkennt <code>main.py</code>. Alternativ kannst du unter <b>Start command</b> den Befehl <code>exec python3 main.py</code> eintragen.</p>
+<p>Trage unter <b>Environment variables</b> beide Zeilen ein. Für Home ändere die erste Zeile in <code>PD_PROFILE=home</code>.</p>
+<div class="snippet"><code>PD_PROFILE=eco
+PD_BROADCAST=0</code><button type="button" class="copy" data-done="Kopiert" hidden>Kopieren</button></div>
+<p>Lass <b>Replicated</b> und die Lastverteilung ausgeschaltet. Wähle <b>Create</b> und dann <b>Upload the project</b>. Lade <code>PulseDroid-ARM64.zip</code> ungeöffnet hoch und prüfe die Protokolle.</p>
+</details>
+<h3>Mit gesperrtem Bildschirm</h3>
+<p>Öffne in Homedroid <b>Settings → Phone &amp; permissions → Background running → Allow</b>. Bestätige die Android-Anfrage und prüfe, ob <b>Allowed</b> erscheint. Lass den Server laufen. Die Einstellung gilt für beide Profile und kann den Akku stärker belasten.</p>
+<p>Warte im WLAN, bis der RPC bereit ist. Führe auf einem anderen Computer mit dem SSH-Tunnel aus Schritt 04 im Quellordner <code>python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.jsonl</code> aus. Sperre das Telefon nach dem ersten Erfolg eine Stunde lang. Prüfe, ob Lücken oder Neustarts aufgetreten sind. Android oder das Netzwerk kann die Verbindung unterbrechen.</p>
+</section>
+<section>
+<h2><span>03</span> Synchronisierung prüfen</h2>
+<p>Wenn die ersten drei Prüfungen erfolgreich sind, die Zustandsprüfung aber noch aussteht, lassen Sie den Knoten weiter nach Peers mit Zustandsnachweisen suchen. Ein aktueller Block allein bestätigt keinen Kontostand. Warten Sie auf alle vier Prüfungen.</p>
+<p>PulseDroid versucht es automatisch erneut und startet ausgefallene Prozesse einzeln neu. Nach einer kurzen Unterbrechung versucht es, aktuelle Konsensdaten weiterzuverwenden. Bei Erreichen der Speichergrenze kann eine neue Synchronisierung den Dienst kurz unterbrechen. Falls Android Homedroid beendet, öffnen Sie die App erneut.</p>
+<p>Öffne das Dashboard auf demselben Smartphone über die folgende lokale Adresse. Verwende keine LAN-Adresse.</p>
+<a class="link" href="http://127.0.0.2:8545/dashboard" target="_blank" rel="noopener noreferrer">http://127.0.0.2:8545/dashboard</a>
+<p>Warte auf vier grüne Prüfzeichen für Konsens, letzten Block, Peers und verifizierte Zustandsdaten. Der Endpunkt <a href="http://127.0.0.2:8545/ready" target="_blank" rel="noopener noreferrer">/ready</a> sollte <code>HTTP 200</code> zurückgeben.</p>
+<p>SNAP zeigt die Anzahl der Peers mit ausgehandeltem Protokoll an. Die nächste Zahl gibt an, wie viele verbundene Peers in den letzten zwei Minuten einen gültigen Nachweis geliefert haben. Steht dort null, warten Sie bitte. Ein fehlender Nachweis bedeutet keinen Kontostand von null.</p>
+<h3>HEX und PulseX prüfen</h3>
+<p>Führen Sie im Installationsordner (<b>From Git</b> <code>python3 mobile/wallet_check.py</code> · <b>ZIP</b> <code>python3 wallet_check.py</code>) aus. Auf dem Computer mit geöffnetem SSH-Tunnel führen Sie im Quellordner <code>python3 mobile/wallet_check.py --ssh</code> aus. Wählen Sie den RPC erst nach erfolgreicher Prüfung von Kontostand, HEX und PulseX V2 in der Wallet aus. Im Mainnet waren die Abfragen erfolgreich, sobald ein geeigneter Peer verbunden war. Die erste Suche kann mehrere Minuten dauern.</p>
+</section>
+<section>
+<h2><span>04</span> Wallet verbinden</h2>
+<p>Wenn Ihre Wallet lokale HTTP-Adressen unterstützt, konfigurieren Sie den RPC für PulseChain und verbinden Sie die Wallet mit der App. Falls Ihre Browser-Erweiterung es erfordert, tragen Sie deren geprüften exakten Ursprung unter <code>PD_WALLET_ORIGINS</code> ein. Verwenden Sie keine Website-Adressen. Lesezugriffe sind kostenlos. Transaktionen benötigen eine Signatur in der Wallet und PLS für die Netzwerkgebühr. Hinzu können Gebühren der Anwendung kommen.</p>
+<p>Beide Verbindungswege funktionieren mit beiden Profilen. Falls deine Wallet lokale HTTP-Adressen erlaubt, füge PulseChain mit der <b>Chain-ID 369</b> und dem Symbol <b>PLS</b> hinzu.</p>
+<h3>RPC auf diesem Smartphone</h3>
+<div class="snippet"><code>http://127.0.0.2:8545</code><button type="button" class="copy" data-done="Kopiert" hidden>Kopieren</button></div>
+<h3>RPC am Rechner per SSH</h3>
+<p>Nutze für ein zweites Gerät nur deinen eigenen SSH-Tunnel. Aktiviere in Homedroid <b>SSH &amp; SFTP</b>. Hinterlege unter <b>Settings → SSH public keys</b> nur den öffentlichen SSH-Schlüssel deines Rechners. Er gewährt <strong>vollen Administratorzugriff auf Homedroid</strong> einschließlich RPC.</p>
+<p>Ersetze am Rechner <code>PHONE_IP</code> durch die lokale IP des Smartphones. Prüfe vor dem Bestätigen den Fingerabdruck des SSH-Hostschlüssels des Smartphones. Lass das Terminal geöffnet.</p>
+<div class="snippet"><code>ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHONE_IP</code><button type="button" class="copy" data-done="Kopiert" hidden>Kopieren</button></div>
+<p>Sobald der Tunnel steht, trage diese RPC-Adresse in der Wallet auf deinem Rechner ein.</p>
+<div class="snippet"><code>http://127.0.0.1:8545</code><button type="button" class="copy" data-done="Kopiert" hidden>Kopieren</button></div>
+<p class="warning">Lass den RPC nur lokal erreichbar. Gib ihn weder im LAN noch im Internet frei. Richte keine Portweiterleitung am Router ein. Andere Apps auf demselben Smartphone können den RPC unter Umständen ebenfalls erreichen.</p>
+</section>
+<section>
+<h2><span>05</span> Grenzen und Sicherheit</h2>
+<p>Der Knoten bezieht Daten von Peers und speichert nur einen Teil des Verlaufs. Beim frischen Start vertraut er <code>checkpoint.pulsechain.com</code>. Lighthouse folgt dem Konsens im optimistischen Modus, ohne jeden Block erneut auszuführen. Es gibt keinen öffentlichen Ersatz-RPC.</p>
+<p>Standardmäßig erlaubt <code>PD_BROADCAST=0</code> nur Lesezugriffe. Nach Prüfung der Risiken kannst du <code>PD_BROADCAST=1</code> setzen und neu starten. Nach der Synchronisierung überträgt der Knoten nur bereits signierte Transaktionen mit Wiedergabeschutz für Chain 369.</p>
+<h3>Fehlerbehebung</h3>
+<p>Lädt die Seite nicht, prüfe Protokolle, ARM64-Unterstützung und Port 8545 auf Konflikte. Prüfe bei <code>HTTP 503</code> WLAN, automatische Uhrzeit und freien Speicher. Beendet Android den Prozess, teste Eco und prüfe die Energiespareinstellungen.</p>
+<p>Fehlen laut Protokoll Zertifikate, führe <code>apk add ca-certificates</code> im Alpine-Terminal von Homedroid aus und versuche es erneut.</p>
+<p>Zum Zurücksetzen wähle den vorherigen RPC in der Wallet, schließe den SSH-Tunnel mit <kbd>Strg+C</kbd> und stoppe das Deployment <b>pulsedroid</b> in Homedroid. Die Daten bleiben unter <code>/root/.pulsedroid</code> erhalten.</p>
+</section>
+<footer><b>Quellen</b><a href="https://github.com/sudiptacmd/homedroid" target="_blank" rel="noopener noreferrer">Homedroid</a><a href="https://gitlab.com/pulsechaincom/pulsechain-mainnet" target="_blank" rel="noopener noreferrer">PulseChain</a><a href="https://gitlab.com/DevJuyoung/pulsechain-lite-rpc" target="_blank" rel="noopener noreferrer">PulseChain Lite RPC</a><a href="https://gitlab.com/pulsechaincom/lighthouse-pulse/-/releases/v2.5.1" target="_blank" rel="noopener noreferrer">Lighthouse-Pulse</a></footer>
+</article>
+</main>
+<script>
+function setLanguage(){
+  const lang = ['en','el','fr','de'].find(s => location.hash === '#'+s) || 'en';
+  document.documentElement.lang = lang;
+  document.title = 'PulseDroid · '+document.querySelector('article[lang='+lang+'] h1').textContent;
+  document.querySelectorAll('nav a').forEach(el => {
+    if (el.lang === lang) el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  });
+}
+setLanguage();
+window.addEventListener('hashchange',setLanguage);
+if(navigator.clipboard && typeof navigator.clipboard.writeText==='function'){
+  document.querySelectorAll('button.copy').forEach(b=>{
+    b.hidden=false;
+    const label=b.textContent;
+    b.addEventListener('click',async ()=>{
+      const el=b.previousElementSibling;
+      try{
+        await navigator.clipboard.writeText(el.textContent);
+        b.textContent=b.dataset.done;
+        setTimeout(()=>{b.textContent=label},1800);
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(el);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    });
+  });
+}
+</script>
+</body>
+</html>
