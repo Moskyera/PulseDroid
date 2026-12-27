@@ -8,8 +8,8 @@ Run a personal **PulseChain mainnet RPC** on an ARM64 Android phone with [Homedr
 
 ## Start with Homedroid
 
-1. Install [Homedroid 2.1.1 for ARM64](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) if needed. Choose `homedroid-2.1.1-arm64-v8a.apk`. Tap **Start server → Open control panel**.
-2. Open **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Use the copy button below to paste this single line into **Repository URL**.
+1. Install [Homedroid 2.1.1 for ARM64](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) if needed. Choose `homedroid-2.1.1-arm64-v8a.apk`. Tap **Start server**.
+2. In the Homedroid app, tap **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Use the copy button below to paste this single line into **Repository URL**.
 
    ```text
    https://github.com/Moskyera/PulseDroid.git
@@ -17,6 +17,8 @@ Run a personal **PulseChain mainnet RPC** on an ARM64 Android phone with [Homedr
 
 3. Keep **main** and **Detect automatically** selected. Leave commands and environment variables blank. Keep automatic redeployment, replication and load balancing off. Tap **Create**.
 4. On the same phone, tap **Open** in Homedroid or visit [the dashboard](http://127.0.0.2:8545/dashboard) in your browser. The startup page refreshes automatically. **Running** means Homedroid has started the process. Wait for **four green checks** on the dashboard before using the RPC.
+
+**Seeing a password prompt at `localhost:8800`?** That is the Homedroid control panel. Tap **Deployments** directly in the Homedroid app to manage the installation. The PulseDroid dashboard below opens without a password.
 
 **If Open shows “Connection refused” at `127.0.0.1:8545`**, open the address below in the browser on the phone running PulseDroid. For an older **From Git** installation on `main`, tap **Deployments → pulsedroid → Redeploy** once to update the shortcut. This briefly restarts the node.
 

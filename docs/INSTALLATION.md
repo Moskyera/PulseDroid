@@ -6,7 +6,7 @@ Run a personal PulseChain mainnet RPC in Homedroid. The default profile is **Eco
 
 ## Quick start with Homedroid From Git
 
-1. On a [64-bit ARM phone](#1-check-your-phone), [install Homedroid](#2-install-homedroid) if needed. Tap **Start server → Open control panel**.
+1. On a [64-bit ARM phone](#1-check-your-phone), [install Homedroid](#2-install-homedroid) if needed. Tap **Start server**.
 2. Select **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Copy the following line into **Repository URL**.
 
    ```text
@@ -65,7 +65,7 @@ Download `homedroid-2.1.1-arm64-v8a.apk` and `SHA256SUMS` from the [official Hom
 1. Install the verified APK on the phone, open Homedroid and tap **Start server**.
 2. Open **Settings → Phone & permissions → Background running → Allow**. Accept the Android prompt, return to Homedroid and confirm **Allowed**. On Samsung, add Homedroid to **Never sleeping apps**. These settings apply to both profiles and can increase battery use.
 3. If you want the server to return after a reboot, enable **Settings → Server → Start on boot**. Unlock the phone once after restarting and verify readiness again.
-4. Tap **Open control panel**. Use **Dashboard login** in Homedroid if prompted. Keep administrator access private.
+4. On the Homedroid home screen, tap **Deployments** to open the built-in panel. If you prefer to use a browser, `localhost:8800` is the Homedroid administration panel. Its login password is available on the Homedroid home screen under **Password → Copy password**. Use it only for Homedroid administration. The PulseDroid dashboard on port `8545` never asks for it.
 
 Homedroid checks the [battery exemption](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/SettingsActivity.kt#L304-L306) in its Android app. The Python deployment cannot grant that permission. See the [Homedroid setup instructions](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/README.md#getting-started).
 
