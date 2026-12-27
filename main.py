@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Homedroid From Git entry point. Install one pinned release, then exec its supervisor."""
+"""Homedroid From Git entry point. Install one pinned release and run its supervisor."""
 import fcntl
 import hashlib
 import http.client
 import os
 from pathlib import Path
 import platform
+import runpy
 import shutil
 import stat
 import sys
@@ -15,6 +16,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 import zipfile
+
+from homedroid_open import open_button
 
 VERSION = "v0.3.0-beta"
 URL = f"https://github.com/Moskyera/PulseDroid/releases/download/{VERSION}/PulseDroid-ARM64.zip"
@@ -151,15 +154,34 @@ def main(args):
             raise RuntimeError("Requires 64-bit ARM Linux inside Homedroid on ARM64 Android")
         if os.environ.get("PORT", "8545") != "8545":
             raise RuntimeError("Set the Homedroid deployment port to 8545")
-    target = install(Path.home() / ".pulsedroid-runtime")
-    log("Verified ARM64 package")
-    if args != ["--prepare-only"]:
+    base = Path.home() / ".pulsedroid-runtime"
+    if args:
+        target = install(base)
+        log("Verified ARM64 package")
+        if args == ["--check"]:
+            os.chdir(target)
+            os.execv(sys.executable, [sys.executable, "-E", "-s", "-B", str(target / "main.py"), *args])
+        return
+    with open_button(log) as verified:
+        target = install(base)
+        log("Verified ARM64 package")
+        # Retain the Open listener and run the verified supervisor on the main
+        # thread so it owns the same PID and receives Homedroid's stop signals.
         os.chdir(target)
-        os.execv(sys.executable, [sys.executable, "-E", "-s", "-B", str(target / "main.py"), *args])
+        sys.path.insert(0, str(target))
+        try:
+            verified.set()
+            runpy.run_path(str(target / "main.py"), run_name="__main__")
+        finally:
+            sys.path.remove(str(target))
 
 
 if __name__ == "__main__":
     try:
+        # Start with the same Python isolation flags as the packaged supervisor.
+        if len(sys.argv) == 1 and not (sys.flags.ignore_environment and sys.flags.no_user_site
+                                      and sys.flags.dont_write_bytecode):
+            os.execv(sys.executable, [sys.executable, "-E", "-s", "-B", str(Path(__file__).resolve())])
         main(sys.argv[1:])
     except (OSError, RuntimeError, zipfile.BadZipFile) as exc:
         sys.exit(f"[PulseDroid] {exc}")

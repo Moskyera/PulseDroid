@@ -7,16 +7,14 @@ Run a personal PulseChain mainnet RPC in Homedroid. The default profile is **Eco
 ## Quick start with Homedroid From Git
 
 1. On a [64-bit ARM phone](#1-check-your-phone), [install Homedroid](#2-install-homedroid) if needed. Tap **Start server → Open control panel**.
-2. Select **Deployments → New deployment → From Git**. Fill in just three fields.
+2. Select **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Copy the following line into **Repository URL**.
 
-   | Field | Value |
-   |---|---|
-   | Name | `pulsedroid` |
-   | Port | `8545` |
-   | Repository URL | `https://github.com/Moskyera/PulseDroid` |
+   ```text
+   https://github.com/Moskyera/PulseDroid.git
+   ```
 
 3. Keep branch **main** and runtime **Auto** (shown as **Detect automatically**). Leave build command, start command and environment variables blank. Keep **Redeploy when the branch changes**, **Replicated** and **Load-balance across phones** off. Tap **Create**.
-4. On the phone, open [http://127.0.0.2:8545/dashboard](http://127.0.0.2:8545/dashboard). Wait for **Ready** and [four green checks](#3-verify-the-node). The wallet RPC is `http://127.0.0.2:8545` without `/dashboard`.
+4. Tap **Open** in the control panel on the phone or visit [http://127.0.0.2:8545/dashboard](http://127.0.0.2:8545/dashboard). Wait for **Ready** and [four green checks](#3-verify-the-node). The wallet RPC is `http://127.0.0.2:8545` without `/dashboard`.
 
 On first launch the installer fetches the pinned ARM64 ZIP from GitHub Releases and checks its SHA-256 digest before extraction. It reuses the runtime under `~/.pulsedroid-runtime` on later starts. Homedroid [detects Python](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/DeployCore.kt#L23-L36) and [starts the root `main.py`](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/app/src/main/java/dev/homedroid/DeployCore.kt#L65-L72). No manual ZIP upload is needed for this route.
 
@@ -162,6 +160,16 @@ Use this route if Git is unavailable or you prefer to verify and upload a fixed 
 See Homedroid's [archive upload guide](https://github.com/sudiptacmd/homedroid/blob/9a5e609f984b836db02ff2e82b4b97d9b27e7b23/docs/guides/deploy-hooks.md#github-actions-build-in-ci-upload-the-result).
 
 ## Troubleshooting and rollback
+
+### Running but Open shows “Connection refused”
+
+Homedroid shows **Running** as soon as the process starts. The first download, package checks and node startup can still be in progress. The in-app **Open** button uses `127.0.0.1:8545`. The updated Git launcher displays a startup page there and redirects the browser once the dashboard responds. Wallets should still use `127.0.0.2:8545`.
+
+1. In a separate browser on the phone running PulseDroid, open `http://127.0.0.2:8545/dashboard`. Use HTTP and the IP ending in **2**. A LAN address or another device will not reach this local service.
+2. If the dashboard loads, let it sync. To update the shortcut on an older Git installation tracking `main`, choose **Deployments → pulsedroid → Redeploy** once. This pulls the current code and restarts the process. The manual ZIP and original `v0.3.0-beta` tag use the direct dashboard link.
+3. If both addresses fail, open **Deployments → pulsedroid → Logs**. Wait for the package checks to finish. Look for `Verified ARM64 package`, `PulseChain 369` and `Starting Lighthouse`. If an error repeats, share only the relevant lines with tokens, addresses and keys removed.
+
+### Other issues
 
 | Symptom | Next step |
 |---|---|

@@ -123,14 +123,15 @@ class InstallTests(unittest.TestCase):
                     main.main([])
             install.assert_not_called()
 
-    def test_exec_verified_supervisor(self):
+    def test_run_verified_supervisor(self):
         old = os.umask(0o077)
         self.addCleanup(os.umask, old)
         with patch("platform.machine", return_value="aarch64"), patch.dict(os.environ, PORT="8545"), \
                 patch.object(Path, "home", return_value=self.base.parent), patch("os.chdir") as cd, \
-                patch("os.execv") as run:
+                patch.object(main, "open_button") as button, patch("runpy.run_path") as run:
             main.main([])
             script = cd.call_args.args[0] / "main.py"
             self.assertEqual(script.read_bytes(), b"pass")
-            run.assert_called_once_with(main.sys.executable,
-                                        [main.sys.executable, "-E", "-s", "-B", str(script)])
+            button.return_value.__enter__.return_value.set.assert_called_once()
+            run.assert_called_once_with(str(script), run_name="__main__")
+            self.assertNotIn(str(script.parent), main.sys.path)
