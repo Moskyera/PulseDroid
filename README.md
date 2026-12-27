@@ -9,22 +9,16 @@ Run a personal **PulseChain mainnet RPC** on an ARM64 Android phone with [Homedr
 ## Start with Homedroid
 
 1. Install [Homedroid 2.1.1 for ARM64](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) if needed. Choose `homedroid-2.1.1-arm64-v8a.apk`. Tap **Start server → Open control panel**.
-2. Open **Deployments → New deployment → From Git**. Enter these three values.
+2. Open **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Use the copy button below to paste this single line into **Repository URL**.
 
-   | Field | Value |
-   | --- | --- |
-   | Name | `pulsedroid` |
-   | Port | `8545` |
-   | Repository URL | `https://github.com/Moskyera/PulseDroid` |
+   ```text
+   https://github.com/Moskyera/PulseDroid.git
+   ```
 
-3. Tap **Create**. Keep **main** and **Detect automatically** selected. Leave commands and environment variables blank. Keep automatic redeployment, replication and load balancing off.
+3. Keep **main** and **Detect automatically** selected. Leave commands and environment variables blank. Keep automatic redeployment, replication and load balancing off. Tap **Create**.
 4. Open [the dashboard](http://127.0.0.2:8545/dashboard) on the same phone. Wait for **four green checks** before using the RPC. Initial sync can take several minutes or longer.
 
-Copy the repository URL here.
-
-```text
-https://github.com/Moskyera/PulseDroid
-```
+> **If Homedroid says `repo must be an https:// or git@ URL`**, clear the **Repository URL** field and paste only the line above. The first characters must be exactly `https://` in lowercase. If the error persists, type that prefix by hand, then paste `github.com/Moskyera/PulseDroid.git` after it.
 
 Homedroid runs PulseDroid inside its Linux environment. On first start, the installer downloads the ARM64 package from this repository's release, checks its SHA-256 digest and starts **Eco** with **transaction broadcast off**. Later starts verify and reuse the local copy. No separate PulseDroid APK, terminal command, GitHub token or manual upload is needed.
 
