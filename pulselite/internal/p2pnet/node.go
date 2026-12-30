@@ -49,6 +49,7 @@ type Config struct {
 	MaxPeers     int
 	Bootnodes    []string
 	DNSDiscovery bool
+	MobileKeyV2  bool // New mobile identity after the Geth v1.16.9 security update.
 	PhonePeers   string
 	ProbeAccount common.Address // fixed public account used for standby proofs
 	NAT          string
@@ -194,7 +195,12 @@ type response struct {
 
 // New creates the node (not started).
 func New(cfg Config) (*Node, error) {
-	key, err := loadNodeKey(filepath.Join(cfg.DataDir, "nodekey"))
+	filename := "nodekey"
+	if cfg.MobileKeyV2 {
+		// Avoid reusing pre-update identities. Preserve the old file on upgrades.
+		filename = "nodekey-v2"
+	}
+	key, err := loadNodeKey(filepath.Join(cfg.DataDir, filename))
 	if err != nil {
 		return nil, err
 	}

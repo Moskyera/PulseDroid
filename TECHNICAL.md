@@ -1,6 +1,6 @@
-# PulseDroid 0.3.2 beta technical notes
+# PulseDroid 0.3.3 beta technical notes
 
-See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.2-beta/START.html) for English, Ελληνικά, Français and Deutsch.
+See the [installation guide](docs/INSTALLATION.md) for the three-field Homedroid setup. Download [START.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.3-beta/START.html) for English, Ελληνικά, Français and Deutsch.
 
 ## From Git startup
 
@@ -15,6 +15,18 @@ No wallet, subscription, recovery phrase, private key or payment is needed to ru
 **Experimental.** The ARM64 mainnet test reached verified WPLS balance, HEX and PulseX V2 reads after an initial wait for SNAP peers. See [measurements and limitations](VERIFICATION.md). This release has no demonstrated 24/7 uptime. Do not select this beta as your only wallet endpoint. Never interpret a pending or failed read as zero.
 
 ## What changed
+
+### 0.3.3 · Peer connections
+
+The original vendored files under `github.com/ethereum/go-ethereum` matched [Go-Pulse revision `60db0c8ad721b778c4ddfd0d72c0e675f1bb472a`](https://gitlab.com/pulsechaincom/go-pulse/-/tree/60db0c8ad721b778c4ddfd0d72c0e675f1bb472a) byte for byte before mobile changes. PulseDroid adds DNS discovery from that revision and a [local discovery helper](pulselite/vendor/github.com/ethereum/go-ethereum/p2p/discover/pulsedroid.go). See [NOTICE](mobile/NOTICE.txt) for the other mobile changes.
+
+The `0.9.12-pd.5` execution client backports two complete files from Geth v1.16.9, [ecies.go](https://github.com/ethereum/go-ethereum/blob/v1.16.9/crypto/ecies/ecies.go) and [curve.go](https://github.com/ethereum/go-ethereum/blob/v1.16.9/crypto/secp256k1/curve.go). They include the ECIES input length check for [CVE-2026-22862](https://github.com/ethereum/go-ethereum/security/advisories/GHSA-mr7q-c9w9-wh4h) and public key validation for [CVE-2026-26315](https://github.com/ethereum/go-ethereum/security/advisories/GHSA-m6j8-rg6r-7mv8).
+
+The curve file also includes the [CVE-2026-26314](https://github.com/ethereum/go-ethereum/security/advisories/GHSA-2gjw-fg97-vg3r) check. The shipped mobile build uses a different implementation with CGO disabled. The release script checks both file hashes before compilation.
+
+Following [Geth's key rotation recommendation](https://github.com/ethereum/go-ethereum/releases/tag/v1.16.9), the mobile client creates `~/.pulsedroid/execution/p2p/nodekey-v2` once and reuses it across restarts. The old key and existing data stay on disk. Only the execution peer ID changes. If you have configured a static connection to this phone on another node, update that node's entry.
+
+For [CVE-2026-22868](https://github.com/ethereum/go-ethereum/security/advisories/GHSA-mq3p-rrmp-79jg), the [mobile release build](mobile/build.py) rejects Geth's `eth/fetcher` package in the dependency list. The [peer handler](pulselite/internal/p2pnet/node.go) ignores incoming transaction announcements. These targeted checks cover specific advisories. PulseDroid has no independent security audit.
 
 ### 0.3.2 · Execution liveness and dashboard load
 
@@ -88,7 +100,7 @@ The test contract addresses are from [HEX](https://hex.com/), [PulseX](https://p
 
 ## Build
 
-Use Python 3.11+ and Go 1.26.4. No Android SDK, compiler toolchain for C, Docker daemon, pip packages or Go module downloads are needed. From the extracted source directory run
+The release build uses Linux and Go 1.26.12. Use Python 3.11+ and the same Go version for a repeat build. No Android SDK, compiler toolchain for C, Docker daemon, pip packages or Go module downloads are needed. From the extracted source directory run
 
 ```sh
 python3 mobile/build.py --cache ./runtime-cache
@@ -106,7 +118,7 @@ The deployment uses Homedroid's Python runtime and its default main.py entry poi
 
 ```sh
 python3 -B -m unittest discover -s tests
-(cd mobile && python3 -B -m unittest test_launcher test_wallet_check test_soak)
+(cd mobile && python3 -B -m unittest test_launcher test_wallet_check test_soak test_build_security)
 node mobile/test-dashboard.cjs
 (cd pulselite && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=vendor go test -count=1 -timeout 180s ./...)
 ```

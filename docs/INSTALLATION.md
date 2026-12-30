@@ -20,6 +20,13 @@ On first launch the installer fetches the pinned ARM64 ZIP from GitHub Releases 
 
 [Optional ZIP fallback](#optional-zip-fallback) · [Connect a wallet](#4-connect-locally-or-through-ssh) · [Test the locked screen](#5-test-with-the-screen-locked) · [Troubleshooting](#troubleshooting-and-rollback)
 
+## Update an existing installation
+
+1. Connect to Wi-Fi. For a Git installation on `main`, tap **Deployments → pulsedroid → Redeploy** once. If pinned to a release, select `v0.3.3-beta` first. For a ZIP installation, upload the [new ARM64 package](#optional-zip-fallback) to the existing deployment. Keep your data and settings.
+2. After restart, check the dashboard or [local status](http://127.0.0.2:8545/api/status) for `0.9.12-pd.5`. Git installations also log `[PulseDroid v0.3.3-beta] Verified ARM64 package`. Wait for four green checks.
+
+This update includes [two security fixes for peer connections](../TECHNICAL.md#what-changed). On first launch the execution client creates a new peer ID and keeps it for later starts. The old key and existing data stay on disk. Wallet addresses are unaffected. If another node has a static entry for this phone, update that entry.
+
 ## 1. Check your phone
 
 Homedroid 2.1.1 requires Android 8.0 or newer (API 26). PulseDroid also requires **64-bit ARM Android** and a **64-bit ARM Linux environment** inside Homedroid. A 64-bit processor running a 32-bit OS cannot run this build. Choose the `arm64-v8a` APK. The [Homedroid download guide](https://github.com/sudiptacmd/homedroid/blob/v2.1.1/README.md#download) lists the APKs and [Android documents the ARM64 ABI](https://developer.android.com/ndk/guides/abis#arm64-v8a).
@@ -73,7 +80,7 @@ Continue with the [three-field Git setup](#quick-start-with-homedroid-from-git).
 
 ## 3. Verify the node
 
-Open the deployment logs. The log should show `PulseChain 369`, your profile and `broadcast OFF`, followed by Lighthouse startup. A fresh start trusts `https://checkpoint.pulsechain.com` for the consensus checkpoint. Lighthouse follows consensus optimistically. PulseDroid verifies state proofs against the corresponding state root and keeps limited history. There is no public JSON-RPC fallback.
+Open the deployment logs. The log should show `PulseChain 369`, your profile and `broadcast OFF`, followed by Lighthouse startup. A fresh start trusts `https://checkpoint.pulsechain.com` for the consensus checkpoint. Lighthouse follows consensus optimistically. PulseDroid verifies state proofs against the corresponding state root and keeps limited history. PulseDroid uses no external execution RPC.
 
 On the **phone itself**, open [http://127.0.0.2:8545/dashboard](http://127.0.0.2:8545/dashboard). Use this exact loopback address even if Homedroid offers a LAN link.
 
@@ -129,7 +136,7 @@ ssh -N -o ExitOnForwardFailure=yes -p 8022 -L 127.0.0.1:8545:127.0.0.2:8545 PHON
 ```
 
 3. Leave this terminal open. On the computer, open [the forwarded dashboard](http://127.0.0.1:8545/dashboard).
-4. For desktop checks, download and extract **Source code (zip)** from the [same release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.2-beta) on the computer. Open a second terminal in the extracted folder containing `mobile/`. With Python 3 installed, run `python3 mobile/wallet_check.py --ssh`.
+4. For desktop checks, download and extract **Source code (zip)** from the [same release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.3-beta) on the computer. Open a second terminal in the extracted folder containing `mobile/`. With Python 3 installed, run `python3 mobile/wallet_check.py --ssh`.
 
 If an extension needs cross-origin access, set `PD_WALLET_ORIGINS` to the installed wallet extension's exact verified origin and apply the [settings change](#optional-settings-and-updates). Supported origins start with `chrome-extension://` or `moz-extension://`. Omit paths and trailing slashes. Never add a website or wildcard. Repeat the desktop check with `--origin` followed by that exact origin. A dapp should connect through the wallet.
 
@@ -152,7 +159,7 @@ python3 mobile/soak.py --ssh --screen-off --count 61 --interval 60 --jsonl lock.
 
 Use this route if Git is unavailable or you prefer to verify and upload a fixed release manually. Choose one installation method. The Git and ZIP deployments would compete for the same name, ports and data directory.
 
-1. Download **`PulseDroid-ARM64.zip`** and `SHA256SUMS.txt` from the [v0.3.2-beta release assets](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.2-beta). GitHub's automatic source archives lack the executable files.
+1. Download **`PulseDroid-ARM64.zip`** and `SHA256SUMS.txt` from the [v0.3.3-beta release assets](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.3-beta). GitHub's automatic source archives lack the executable files.
 2. Use the [checksum command for your computer](#2-install-homedroid), replacing the APK filename with `PulseDroid-ARM64.zip`. Match its digest against `SHA256SUMS.txt`. Stop if it differs.
 3. In Homedroid choose **Deployments → New deployment → Upload an archive**. Enter `pulsedroid` and port `8545`. Keep **Detect automatically** or select **Python**. Leave build command, start command and environment variables blank. Leave replication and load balancing off.
 4. Select **Create → Upload the project** and choose the intact ZIP. Follow the [same readiness checks](#3-verify-the-node). For an explicit start command, use `exec python3 main.py`.
@@ -163,11 +170,11 @@ See Homedroid's [archive upload guide](https://github.com/sudiptacmd/homedroid/b
 
 ### Uptime drops while Homedroid shows Running
 
-1. If installed from Git on `main`, keep the existing deployment and tap **Deployments → pulsedroid → Redeploy** once. Leave the node data in place. If pinned to a release, select `v0.3.2-beta`. Allow time for the 83 MiB download and resync.
-2. Look for `[PulseDroid v0.3.2-beta] Verified ARM64 package` in the startup log. If older log lines have scrolled away, open [local status](http://127.0.0.2:8545/api/status) on the phone and check that `version` is `0.9.12-pd.4`. Wait for four green checks.
+1. [Update the existing deployment](#update-an-existing-installation) if needed. Allow time for the 83 MiB download and resync.
+2. Confirm that the dashboard shows `0.9.12-pd.5` and four green checks.
 3. Record the block number and **Node resources → Uptime**, lock the phone for at least 15 minutes, then compare them again. A browser reconnect alone is inconclusive. A smaller uptime indicates the execution process restarted. A longer [independent test](#5-test-with-the-screen-locked) can detect interruptions between manual checks.
 
-The older supervisor could stop a working RPC after five dashboard timeouts. Version 0.3.2 uses a small local chain ID request instead. The **Ready** check still requires a recent verified state read. A loss of peers alone does not trigger a restart.
+The older supervisor could stop a working RPC after five dashboard timeouts. Since version 0.3.2 the supervisor uses a small local chain ID request instead. The **Ready** check still requires a recent verified state read. A loss of peers alone does not trigger a restart.
 
 If it happens again, look for `[PulseDroid] pulselite health check` immediately before the restart. The line gives the check number and reason. A line with `exited` indicates an exit the supervisor observed. The Homedroid log window holds only recent output. If needed, use **Settings → Access → Terminal & access history → Phone shell → Connect** and run this read-only filter. It prints only recognized supervisor messages, if present in the saved logs.
 
@@ -176,14 +183,14 @@ f="$HOME/../logs/deploy-pulsedroid.log"
 cat "$f.1" "$f" 2>/dev/null | grep -Eo 'pulselite (health check [1-5] of 5 failed [|] (RPC timeout|RPC HTTP [0-9]+|RPC connection refused|RPC transport or response error|metrics health unavailable|engine JWT unavailable|unexpected chain ID response)|local API unresponsive|exited [(]-?[0-9]+[)])' | tail -12
 ```
 
-This assumes the deployment name is `pulsedroid` and file logging is enabled. Empty output is inconclusive. Avoid sharing raw diagnostics. If you have to roll back a Git deployment, select your previous release tag and redeploy. The older version may have the original restart issue.
+This assumes the deployment name is `pulsedroid` and file logging is enabled. Empty output is inconclusive. Avoid sharing raw diagnostics. If you have to roll back a Git deployment, select your previous release tag and redeploy. Older releases lack the peer connection fixes and may have the original restart issue.
 
 ### Green Peers and red Consensus
 
 The Peers check covers the execution client. The separate Lighthouse consensus client can still be offline. In **Deployments → pulsedroid → Logs**, look for `rtnetlink socket closed` followed by `All listeners are closed. Unable to listen`. On affected Android phones the old wildcard listener could fail immediately after the beacon database opened.
 
-1. Connect the phone to Wi-Fi with IPv4 access. For **From Git** on `main`, choose **Redeploy** once. If you pinned a release, update the branch to `v0.3.2-beta` and redeploy. For manual installations, upload the new ARM64 ZIP. Leave the existing data directory in place.
-2. Check for `[PulseDroid v0.3.2-beta] Verified ARM64 package` on Git deployments and `P2P bound to the active IPv4 route` in the startup log. If the launcher says it is waiting for IPv4, it will retry automatically. An older installation may refresh its consensus checkpoint during startup.
+1. Connect the phone to Wi-Fi with IPv4 access. For **From Git** on `main`, choose **Redeploy** once. If you pinned a release, update the branch to `v0.3.3-beta` and redeploy. For manual installations, upload the new ARM64 ZIP. Leave the existing data directory in place.
+2. Check for `[PulseDroid v0.3.3-beta] Verified ARM64 package` on Git deployments and `P2P bound to the active IPv4 route` in the startup log. If the launcher says it is waiting for IPv4, it will retry automatically. An older installation may refresh its consensus checkpoint during startup.
 3. Check that Consensus stays reachable and the slot gap falls. The [local sync endpoint](http://127.0.0.2:3500/eth/v1/node/syncing) should return JSON on the phone once Lighthouse has opened its HTTP API. The node still needs all four green checks to serve verified reads.
 
 Keep HTTP and wallet addresses unchanged. A change of Wi-Fi address can briefly interrupt sync while Lighthouse reconnects. Remove IP addresses, peer IDs and ENR records from logs before posting them.

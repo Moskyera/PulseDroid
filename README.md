@@ -4,11 +4,11 @@
 
 Run a personal **PulseChain mainnet RPC** on an ARM64 Android phone with [Homedroid](https://github.com/sudiptacmd/homedroid). The node discovers peers automatically and verifies recent balances and contract reads. Running it requires no wallet, payment, root access or hosted RPC account.
 
-[Installation guide](docs/INSTALLATION.md) · [0.3.2 beta release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.2-beta) · [Mainnet tests](VERIFICATION.md) · [Technical notes](TECHNICAL.md)
+[Installation guide](docs/INSTALLATION.md) · [0.3.3 beta release](https://github.com/Moskyera/PulseDroid/releases/tag/v0.3.3-beta) · [Mainnet tests](VERIFICATION.md) · [Technical notes](TECHNICAL.md)
 
 ## Start with Homedroid
 
-> **Already installed from Git on main?** In Homedroid, tap **Deployments → pulsedroid → Redeploy** once with Wi-Fi connected. Keep your data and settings. This briefly stops the node and downloads about 83 MiB. Version 0.3.2 checks the RPC directly so a slow dashboard alone cannot trigger a restart. [How to confirm the update and check uptime](docs/INSTALLATION.md#uptime-drops-while-homedroid-shows-running).
+> **Already installed from Git on main?** Connect to Wi-Fi and tap **Deployments → pulsedroid → Redeploy** once in Homedroid. This briefly stops the node and downloads about 83 MiB. Version 0.3.3 includes [two security fixes for peer connections](TECHNICAL.md#what-changed) and changes your execution peer ID once. Keep your data and settings. [Check the update](docs/INSTALLATION.md#update-an-existing-installation).
 
 1. Install [Homedroid 2.1.1 for ARM64](https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1) if needed. Choose `homedroid-2.1.1-arm64-v8a.apk`. Tap **Start server**.
 2. In the Homedroid app, tap **Deployments → New deployment → From Git**. Set **Name** to `pulsedroid` and **Port** to `8545`. Use the copy button below to paste this single line into **Repository URL**.
@@ -58,15 +58,15 @@ These are estimates for testing. Physical phone measurements are still pending. 
 
 Use a wallet that accepts a local HTTP RPC. Connect dapps through your wallet. **Never enter a seed phrase or private key in PulseDroid or Homedroid.** Keep the unauthenticated RPC on loopback. Other apps on the phone may reach it. [Desktop wallets can use a private SSH tunnel](docs/INSTALLATION.md#optional-desktop-connection).
 
-The dashboard shows consensus sync, recent blocks, peers and a verified state read. If a proof is missing, PulseDroid continues searching. **A failed read does not mean a zero balance.** There is no external JSON-RPC fallback. Initial consensus sync trusts a [PulseChain checkpoint](https://checkpoint.pulsechain.com) and peer discovery uses a signed DNS directory. This is a recent-state client with optimistic consensus.
+The dashboard shows consensus sync, recent blocks, peers and a verified state read. If a proof is missing, PulseDroid continues searching. **A failed read does not mean a zero balance.** PulseDroid uses no external execution RPC. Initial consensus sync trusts a [PulseChain checkpoint](https://checkpoint.pulsechain.com) and peer discovery uses a signed DNS directory. This is a recent-state client with optimistic consensus.
 
 ## What has been tested?
 
-Version 0.3.2 passed **17 of 17 mainnet read checks** in ARM64 emulation, including WPLS, HEX, PLSX and PulseX V2. In one clean Eco run the first verified WPLS read took 10 minutes and 15 seconds from launch. Startup time depends on available peers. [Test results and limits](VERIFICATION.md).
+The packaged **0.3.3 beta** passed **17 of 17 mainnet read checks** under ARM64 emulation, including WPLS, HEX, PLSX and the PulseX V2 router. The first verified WPLS sample took 3 minutes in this Eco run with an empty data directory. Startup time depends on available peers. [Test results and limits](VERIFICATION.md).
 
-> **Experimental beta.** The new supervisor still needs testing on physical phones with the screen locked. Continuous availability and wallet or dapp compatibility remain unverified. Keep your previous RPC available. The read checks do not cover staking, swaps or sending transactions. On-chain transactions require a separate wallet and network fees.
+> **Experimental beta.** Test this release on your own phone with the screen locked. Continuous availability and compatibility with specific wallets or dapps remain unverified. Keep your previous RPC available. The read checks do not cover staking, swaps or sending transactions. On-chain transactions require a separate wallet and network fees.
 
-- [Download the four-language guide](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.2-beta/START.html) and open it locally in English, Ελληνικά, Français or Deutsch.
+- [Download the four-language guide](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.3-beta/START.html) and open it locally in English, Ελληνικά, Français or Deutsch.
 - [Use the optional manual ZIP installation](docs/INSTALLATION.md#optional-zip-fallback) if Git is unavailable.
 - [Report a device test](https://github.com/Moskyera/PulseDroid/issues/new?template=device-report.md) with private information removed.
 

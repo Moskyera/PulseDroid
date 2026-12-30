@@ -1,10 +1,15 @@
-PulseDroid 0.3.2 beta · Homedroid ARM64
+PulseDroid 0.3.3 beta · Homedroid ARM64 · pulselite 0.9.12-pd.5
 
-Community repository and source for v0.3.2-beta
-https://github.com/Moskyera/PulseDroid/tree/v0.3.2-beta
+Community repository and source for v0.3.3-beta
+https://github.com/Moskyera/PulseDroid/tree/v0.3.3-beta
 
 Built from Dev Juyoung's PulseChain Lite RPC v0.9.12 (Apache-2.0)
 https://gitlab.com/DevJuyoung/pulsechain-lite-rpc/-/tree/53fae7a302a043c1be6568d473bbd5489f98a83b
+
+Before local changes, the vendored Go-Pulse files matched this revision byte for byte
+https://gitlab.com/pulsechaincom/go-pulse/-/tree/60db0c8ad721b778c4ddfd0d72c0e675f1bb472a
+PulseDroid adds discovery support and modifies the ECIES implementation
+as listed below. The vendor directory uses the go-ethereum import path.
 
 PulseDroid changes in the accompanying source distribution
   cmd/pulselite/main.go and phone.go — mobile settings, lazy bytecode retrieval,
@@ -15,17 +20,31 @@ PulseDroid changes in the accompanying source distribution
   reply counters and coordinated shutdown
   vendor/github.com/ethereum/go-ethereum/p2p/discover/pulsedroid.go —
   expose table readiness and a single standard FINDNODE query
+  vendor/github.com/ethereum/go-ethereum/crypto/ecies/ecies.go and
+  crypto/secp256k1/curve.go — PulseDroid 0.3.3 uses both complete files
+  from Geth v1.16.9, including the length
+  and public key checks for CVE-2026-22862 and CVE-2026-26315
+  https://github.com/ethereum/go-ethereum/blob/v1.16.9/crypto/ecies/ecies.go
+  https://github.com/ethereum/go-ethereum/blob/v1.16.9/crypto/secp256k1/curve.go
+  https://github.com/ethereum/go-ethereum/security/advisories/GHSA-mr7q-c9w9-wh4h
+  https://github.com/ethereum/go-ethereum/security/advisories/GHSA-m6j8-rg6r-7mv8
   vendor/github.com/holiman/bloomfilter/v2/LICENSE — bundled MIT terms
   with attribution from the vendored package headers
-  go.mod, go.sum and vendor/modules.txt — added Go-Pulse p2p/dnsdisc from
-  https://gitlab.com/pulsechaincom/go-pulse/-/tree/60db0c8ad721b778c4ddfd0d72c0e675f1bb472a
-  plus golang.org/x/time/rate v0.9.0 and golang.org/x/sync/singleflight v0.12.0
+  go.mod, go.sum and vendor/modules.txt — added Go-Pulse p2p/dnsdisc
+  from the same revision, plus golang.org/x/time/rate v0.9.0 and
+  golang.org/x/sync/singleflight v0.12.0
   internal/rpcapi/eth.go — optional chain-protected transaction broadcast
   and a separate cache for the dashboard's block fee samples
   internal/chain/chain.go and internal/follow/follower.go — reuse successful
   block body decoding checks during history scans
   internal/status/status.go and dashboard.html — metrics and localized UI
   mobile/ — launcher, packaging, diagnostics, documentation and tests
+  The mobile node uses a new persistent execution P2P identity (nodekey-v2).
+  Existing node data and the old key remain on disk.
+
+The mobile release build rejects Geth's eth/fetcher dependency. PulseDroid
+ignores incoming transaction announcements. See CVE-2026-22868
+https://github.com/ethereum/go-ethereum/security/advisories/GHSA-mq3p-rrmp-79jg
 
 The original license and dependency notices are included. The source archive
 contains the Go code, full upstream vendor tree with licenses, and build tools

@@ -1,5 +1,21 @@
 # PulseDroid verification
 
+## 0.3.3 beta · Security update
+
+The test ran the release ZIP on Linux using QEMU to execute the ARM64 binaries. An empty Eco data directory forced fresh discovery. The launcher verified the local ZIP and then checked the installed copy. Execution used PulseChain mainnet 369 in P2P mode with transaction broadcast disabled. The consensus client used its trusted initial checkpoint. Peer discovery used the normal bootnodes and signed DNS directory.
+
+The first successful WPLS balance and decimals check was sampled 180 seconds after startup at block 28,439,236. All 17 read checks passed at that block, including HEX, PLSX and the PulseX V2 router. The earlier 11 samples were waiting for readiness. This timing is one observation and depends on which peers respond.
+
+Over the first five minutes starting with that successful read, all 21 samples passed at 15-second intervals, from block 28,439,236 to 28,439,265. Each sample checked chain identity and queried the WPLS balance and decimals at the same block height on the local RPC. No restart was observed. See [MAINNET.html](https://github.com/Moskyera/PulseDroid/releases/download/v0.3.3-beta/MAINNET.html) for the extended run and sample counts.
+
+### Release checks
+
+- Both [security source files](TECHNICAL.md#what-changed) matched the corresponding Geth v1.16.9 Git blobs. The mobile dependency graph contained ECIES and excluded Geth's transaction fetcher. A regression test checked that transaction announcements do not trigger a fetch.
+- A separate test started the shipped execution binary with explicit upstream and hybrid options against a loopback test listener. Both attempts exited with the P2P-only configuration error before making a connection.
+- All 19 Go packages passed their tests on Linux amd64. The bootstrapper and mobile suites passed 65 Python tests. The dashboard checks covered English, Greek, French and German. The execution identity test verified that upgrades create a fresh P2P identity, preserve the old file and reuse the new identity on subsequent starts.
+
+These are functional checks of the release, with no transaction signing or broadcast. They do not establish continuous availability, full execution validation or security against every peer. Android power management requires a separate physical device test.
+
 ## 0.3.2 beta · Supervisor recovery
 
 The previous supervisor used a full dashboard snapshot to decide whether to restart execution. The message `pulselite local API unresponsive for five consecutive checks` identifies a supervisor action. In 0.3.1 the message could follow a failed metrics check, a missing engine JWT file or a failed dashboard request. It cannot identify which one failed.

@@ -206,6 +206,30 @@ func newConfig(dir string) Config {
 	}
 }
 
+func TestPhoneRefreshesOnlyLegacyNodeIdentity(t *testing.T) {
+	cfg := newConfig(t.TempDir())
+	old, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.MobileKeyV2 = true
+	fresh, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fresh.srv.PrivateKey.Equal(old.srv.PrivateKey) {
+		t.Fatal("legacy node identity reused")
+	}
+	again, err := New(cfg)
+	if err != nil || !again.srv.PrivateKey.Equal(fresh.srv.PrivateKey) {
+		t.Fatal("new execution identity did not persist")
+	}
+	legacy, err := crypto.LoadECDSA(filepath.Join(cfg.DataDir, "nodekey"))
+	if err != nil || !legacy.Equal(old.srv.PrivateKey) {
+		t.Fatal("legacy file changed")
+	}
+}
+
 func TestNewPersistsNodeKey(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "data")
 	n, err := New(newConfig(dir))

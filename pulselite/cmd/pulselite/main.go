@@ -250,6 +250,7 @@ func run() error {
 			MaxPeers:     cfg.P2PMaxPeers,
 			Bootnodes:    bootnodes,
 			DNSDiscovery: mobile,
+			MobileKeyV2:  mobile,
 			PhonePeers:   phonePeers,
 			ProbeAccount: status.WPLS,
 			NAT:          cfg.P2PNAT,

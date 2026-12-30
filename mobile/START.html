@@ -167,7 +167,7 @@ PD_BROADCAST=0</code><button type="button" class="copy" data-done="Αντιγρ�
 </section>
 <footer><b>Πηγές</b><a href="https://github.com/sudiptacmd/homedroid" target="_blank" rel="noopener noreferrer">Homedroid</a><a href="https://gitlab.com/pulsechaincom/pulsechain-mainnet" target="_blank" rel="noopener noreferrer">PulseChain</a><a href="https://gitlab.com/DevJuyoung/pulsechain-lite-rpc" target="_blank" rel="noopener noreferrer">PulseChain Lite RPC</a><a href="https://gitlab.com/pulsechaincom/lighthouse-pulse/-/releases/v2.5.1" target="_blank" rel="noopener noreferrer">Lighthouse-Pulse</a></footer>
 </article><article lang="en">
-<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; BETA</div>
+<div class="kicker">PULSECHAIN LITE RPC &nbsp; / &nbsp; ARM64 &nbsp; / &nbsp; 0.3.3 BETA</div>
 <h1>PulseChain on your phone</h1>
 <p class="intro">Install <a href="https://github.com/sudiptacmd/homedroid/releases/tag/v2.1.1">Homedroid 2.1.1</a> for ARM64 Android. Choose From Git to install PulseDroid automatically. No root access is required.</p>
 <p class="warning">This beta has no Android device tests or independent security audit. Start in read-only mode. Never enter a recovery phrase or wallet private key.</p>
@@ -189,7 +189,9 @@ PD_BROADCAST=0</code><button type="button" class="copy" data-done="Αντιγρ�
 <p>In the Homedroid dashboard, select <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> From Git</span>.</p>
 <p><b>Name</b> <code>pulsedroid</code> · <b>Port</b> <code>8545</code> · <b>Repository URL</b></p>
 <div class="snippet"><code>https://github.com/Moskyera/PulseDroid.git</code><button type="button" class="copy" data-done="Copied" hidden>Copy</button></div>
-<p>Leave the remaining fields at their defaults and tap <b>Create</b>. PulseDroid downloads and verifies the package once. It starts in Eco with transaction broadcast off.</p>
+<p>Leave the remaining fields at their defaults and tap <b>Create</b>. PulseDroid downloads and verifies the package. It starts in Eco with transaction broadcast off.</p>
+<p>Already installed from Git on <code>main</code>? Tap <b>Deployments → pulsedroid → Redeploy</b> once. Keep your data. After startup, look for <code>0.9.12-pd.5</code> on the dashboard. This update includes two security fixes for peer connections.</p>
+<p>On the first launch after upgrading, PulseDroid creates a new execution peer ID and reuses it on later starts. Your data and old key stay in place. Your wallet address stays the same.</p>
 <details><summary>Optional manual ZIP installation</summary>
 <p>In the Homedroid dashboard, select <span class="path" lang="en">Deployments <i>→</i> New deployment <i>→</i> Upload an archive</span>.</p>
 <table class="settings"><tbody>
@@ -236,7 +238,7 @@ PD_BROADCAST=0</code><button type="button" class="copy" data-done="Copied" hidde
 </section>
 <section>
 <h2><span>05</span> Limits and safety</h2>
-<p>The node fetches data from peers and stores limited history. A fresh start trusts <code>checkpoint.pulsechain.com</code>. Lighthouse follows consensus optimistically without re-executing every block. There is no public RPC fallback.</p>
+<p>The node fetches data from peers and stores limited history. A fresh start trusts <code>checkpoint.pulsechain.com</code>. Lighthouse follows consensus optimistically without re-executing every block. PulseDroid uses no external execution RPC.</p>
 <p>The default <code>PD_BROADCAST=0</code> allows reads only. After reviewing the risks, you may set <code>PD_BROADCAST=1</code> and restart. Once synced, the node relays only transactions already signed with replay protection for chain 369.</p>
 <h3>Troubleshooting</h3>
 <p>If the page fails to load, check the logs, ARM64 support and port 8545 for conflicts. For <code>HTTP 503</code>, check Wi-Fi, automatic time and free storage. If Android stops the process, try Eco and check battery restrictions.</p>

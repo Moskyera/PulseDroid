@@ -482,6 +482,14 @@ func TestAnnouncementsIgnored(t *testing.T) {
 	if err := p2p.Send(w.eth, eth.TransactionsMsg, types.Transactions{}); err != nil {
 		t.Fatal(err)
 	}
+	// A light reader must not start a transaction fetch in response to gossip.
+	if err := p2p.Send(w.eth, eth.NewPooledTransactionHashesMsg, &eth.NewPooledTransactionHashesPacket{
+		Types:  []byte{types.LegacyTxType},
+		Sizes:  []uint32{120},
+		Hashes: []common.Hash{{1}},
+	}); err != nil {
+		t.Fatal(err)
+	}
 	if err := w.snap.WriteMsg(rawMsg(0x7f, []byte{0x01})); err != nil {
 		t.Fatal(err)
 	}

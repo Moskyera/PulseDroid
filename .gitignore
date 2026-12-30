@@ -14,5 +14,6 @@ __pycache__/
 *.jsonl
 jwt.hex
 nodekey
+nodekey-v2
 good-peers.txt
 snap-candidates.txt
